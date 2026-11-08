@@ -16,6 +16,16 @@ app.disable('x-powered-by');
 // unavailable database can never turn robots.txt or the sitemap into a 5xx/timeout.
 // (Google treats an unreachable robots.txt as "crawling not allowed" for the whole site.)
 const SITE_ORIGIN = 'https://www.candletutor.com';
+// Security headers (including HSTS) come first, so EVERY response carries them: pages, static files,
+// robots/sitemap and the candletutor.com -> www redirect. Preload requires HSTS on the redirect too.
+app.use((req, res, next) => {
+  res.setHeader('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  next();
+});
 app.use((req, res, next) => {
   if ((req.headers.host || '').toLowerCase() === 'candletutor.com') {
     return res.redirect(301, SITE_ORIGIN + req.originalUrl);
@@ -39,14 +49,6 @@ app.get('/og-image.png', (_req, res) => res.sendFile(path.join(__dirname, 'og-im
 membership.registerWebhook(app);
 membership.configureAuthentication(app);
 app.use(express.json({ limit: '1mb' }));
-app.use((req, res, next) => {
-  res.setHeader('Strict-Transport-Security', 'max-age=31536000');
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.setHeader('X-Frame-Options', 'DENY');
-  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-  next();
-});
 app.use('/api/', rateLimit({ windowMs: 60 * 1000, limit: 12, standardHeaders: true, legacyHeaders: false }));
 app.use('/api/', (_req, res, next) => { res.setHeader('Cache-Control', 'private, no-store'); next(); });
 
@@ -80,13 +82,20 @@ app.use((req, res, next) => {
   }
   next();
 });
+// Guide pages are found in guides/ or, if they were uploaded flat, in the project root.
+function resolvePageFile(file) {
+  const candidates = [path.join(__dirname, path.basename(file)), path.join(__dirname, file)];
+  return candidates.find((candidate) => fs.existsSync(candidate));
+}
 app.get('/index.html', (_req, res) => res.redirect(301, '/'));
 app.get([...pageRoutes.keys()], (req, res, next) => {
   const route = req.path.replace(/\/+$/, '') || '/';
   const file = pageRoutes.get(route);
   if (!file) return next();
   res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
-  res.sendFile(path.join(__dirname, file), (err) => { if (err) next(err); });
+  const resolved = resolvePageFile(file);
+  if (!resolved) return next();
+  res.sendFile(resolved, (err) => { if (err) next(err); });
 });
 // Keep existing asset URLs working for cached pages and bookmarks.
 app.get('/styles.css', (_req, res) => res.sendFile(path.join(__dirname, 'styles.css'), { maxAge: '1d' }));
