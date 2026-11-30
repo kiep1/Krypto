@@ -276,9 +276,15 @@ app.use((req, res, next) => {
   res.status(404).sendFile(path.join(__dirname, '404.html'), (err) => { if (err) next(err); });
 });
 
-app.use((err, _req, res, _next) => {
-  console.error('Request error:', err.message);
-  res.status(400).json({ error: err.message || 'Invalid request.' });
+app.use((err, _req, res, next) => {
+  if (res.headersSent) return next(err);
+  const candidateStatus = Number(err.status || err.statusCode || 500);
+  const status = candidateStatus >= 400 && candidateStatus < 600 ? candidateStatus : 500;
+  const message = status >= 500
+    ? 'A server error occurred. Please try again shortly.'
+    : (err.message || 'Invalid request.');
+  if (status >= 500) console.error('Request error:', err?.message || 'unknown error');
+  res.status(status).json({ error: message });
 });
 
 // Listen immediately so crawlers and health checks never wait on database start-up.
