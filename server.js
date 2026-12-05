@@ -169,24 +169,25 @@ app.get('/lessons/:slug', async (req, res, next) => {
     const body = memberContentUnavailable
       ? '<div class="lesson-lock"><p class="page-label">PREMIUM CONTENT</p><h2>Lesson content is temporarily unavailable</h2><p>Please contact support before continuing your subscription.</p></div>'
       : locked
-      ? `<div class="lesson-lock"><p class="page-label">PREMIUM LESSON</p><h2>Continue this lesson with Premium</h2><p>${escapeHtml(lesson.summary)}</p><a class="button primary" href="/pricing">See Premium access</a></div>`
+      ? `<section class="lesson-preview"><p class="page-label">FREE PREVIEW</p>${renderLessonMarkdown(lesson.preview || lesson.summary)}</section><div class="lesson-lock"><p class="page-label">PREMIUM LESSON</p><h2>Unlock the complete lesson</h2><p>Read the free preview above first. Premium unlocks the complete lesson and its lesson tutor.</p><a class="button primary" href="/pricing">See Premium access</a></div>`
       : renderLessonMarkdown(visibleLesson.content);
     const tutor = locked || memberContentUnavailable ? '' : `<section class="tutor-panel"><p class="page-label">LESSON TUTOR</p><h2>Ask a question about this lesson</h2><p>Get an explanation of the lesson concepts. The tutor does not give personal trading advice.</p><form id="tutor-form"><label class="field-label" for="tutor-question">Your question</label><textarea id="tutor-question" rows="3" maxlength="1200" required placeholder="Ask about a term or idea from this lesson"></textarea><button class="button secondary" type="submit">Ask the lesson tutor</button></form><p id="tutor-status" aria-live="polite"></p><div id="tutor-answer" class="analysis-body"></div></section>`;
     const template = fs.readFileSync(path.join(__dirname, 'lesson.html'), 'utf8');
     const canonical = `https://www.candletutor.com/lessons/${lesson.slug}`;
     const page = injectTemplate(template, {
       title: escapeHtml(`${lesson.title} | CandleTutor`),
-      description: escapeHtml(lesson.summary),
+      description: escapeHtml(lesson.metaDescription || lesson.summary),
       canonical,
-      robots: locked || memberContentUnavailable ? 'noindex,follow' : 'index,follow,max-image-preview:large',
+      robots: memberContentUnavailable ? 'noindex,follow' : 'index,follow,max-image-preview:large',
       lessonTitle: escapeHtml(lesson.title),
       lessonSlug: lesson.slug,
       summary: escapeHtml(lesson.summary),
       lessonBody: body,
       tutor,
-      schema: JSON.stringify({ '@context': 'https://schema.org', '@type': 'LearningResource', name: lesson.title, description: lesson.summary, inLanguage: 'en', isAccessibleForFree: lesson.access === 'free', url: canonical, provider: { '@type': 'Organization', name: 'CandleTutor', url: 'https://www.candletutor.com/' } }).replace(/</g, '\\u003c')
+      schema: JSON.stringify({ '@context': 'https://schema.org', '@type': 'LearningResource', name: lesson.title, description: lesson.metaDescription || lesson.summary, inLanguage: 'en', isAccessibleForFree: lesson.access === 'free', url: canonical, provider: { '@type': 'Organization', name: 'CandleTutor', url: 'https://www.candletutor.com/' } }).replace(/</g, '\\u003c')
     });
-    res.setHeader('Cache-Control', lesson.access === 'premium' ? 'private, no-store' : 'public, max-age=0, must-revalidate');
+    if (memberContentUnavailable) { res.status(503); res.setHeader('Retry-After', '300'); }
+    res.setHeader('Cache-Control', lesson.access === 'premium' && !locked ? 'private, no-store' : 'public, max-age=0, must-revalidate');
     res.type('html').send(page);
   } catch (error) { next(error); }
 });
