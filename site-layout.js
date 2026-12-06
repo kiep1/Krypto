@@ -4,7 +4,7 @@
 const SITE_ORIGIN = 'https://www.candletutor.com';
 const CONTACT_EMAIL = 'candletutor@gmail.com';
 const OPERATOR_NAME = 'Hubert Kopczynski';
-const ASSET_VERSION = '20261206g';
+const ASSET_VERSION = '20261206h';
 
 const BRAND_SVG = '<svg viewBox="0 0 40 40" focusable="false"><path d="M20 7v26" stroke="#70f0c0" stroke-width="2" stroke-linecap="round"/><rect x="14" y="14" width="12" height="13" rx="2" fill="#70f0c0"/><path d="M16 18h8" stroke="#101626" stroke-width="1.5" stroke-linecap="round"/><path d="M20 5v2M20 33v2" stroke="#a99bff" stroke-width="2" stroke-linecap="round"/></svg>';
 
@@ -109,4 +109,11 @@ function analyzerCta(heading, text) {
   return `<aside class="analyzer-cta no-print" aria-label="Try the chart analyzer"><div><p class="eyebrow">TRY IT ON YOUR CHART</p><h2>${escapeHtml(heading)}</h2><p>${escapeHtml(text)}</p></div><div class="analyzer-cta-actions"><a class="button primary" href="/#analyzer" data-track="seo_cta_analyzer">Analyze my chart — free</a><small>1 free analysis a day, no account needed</small></div></aside>`;
 }
 
-module.exports = { analyzerCta, SITE_ORIGIN, CONTACT_EMAIL, OPERATOR_NAME, ASSET_VERSION, escapeHtml, jsonLd, breadcrumbSchema, breadcrumbs, header, footer, renderPage };
+// "Use this diagram" box: a copyable snippet that embeds our diagram with a credit link back to the page.
+function embedBox(imageUrl, pageUrl, alt, width, height) {
+  const scaledH = Math.round((height / width) * Math.min(width, 600));
+  const code = `<a href="${pageUrl}"><img src="${imageUrl}" alt="${alt}" width="${Math.min(width, 600)}" height="${scaledH}"></a><br><small>Diagram: <a href="${pageUrl}">${alt.replace(/ diagram$| example on a candlestick chart$| indicator on a sample price chart$/, '')} — CandleTutor</a></small>`;
+  return `<details class="embed-box no-print"><summary>Use this diagram on your website or in your notes</summary><p>You are welcome to use this diagram for free, including on your blog, course or forum post, as long as you keep the credit link to CandleTutor. Copy the code below:</p><textarea readonly rows="4" aria-label="Embed code">${escapeHtml(code)}</textarea><button class="button secondary embed-copy" type="button">Copy embed code</button></details>`;
+}
+
+module.exports = { analyzerCta, embedBox, SITE_ORIGIN, CONTACT_EMAIL, OPERATOR_NAME, ASSET_VERSION, escapeHtml, jsonLd, breadcrumbSchema, breadcrumbs, header, footer, renderPage };

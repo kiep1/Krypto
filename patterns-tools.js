@@ -1,4 +1,13 @@
 (() => {
+  // ----- "Use this diagram" embed boxes: copy the snippet -----
+  document.querySelectorAll('.embed-copy').forEach((button) => button.addEventListener('click', async () => {
+    const area = button.parentElement.querySelector('textarea');
+    try { await navigator.clipboard.writeText(area.value); }
+    catch { area.select(); document.execCommand('copy'); }
+    button.textContent = 'Copied';
+    window.ctTrack?.('embed_code_copied', { location: location.pathname });
+    setTimeout(() => { button.textContent = 'Copy embed code'; }, 2000);
+  }));
   // ----- Cheat sheet: print / save as PDF -----
   const printButton = document.querySelector('#print-sheet');
   if (printButton) printButton.addEventListener('click', () => window.print());

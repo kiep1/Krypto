@@ -2340,3 +2340,10 @@ html, body { overflow-x: clip; }
 .consent-actions .button { min-height: 40px; padding: 9px 16px; font-size: 14px; }
 @media (max-width: 640px) { .consent-banner { flex-direction: column; align-items: stretch; } .consent-actions { justify-content: stretch; } .consent-actions .button { flex: 1; } }
 @media print { .consent-banner { display: none !important; } }
+
+/* Embed box */
+.embed-box { margin: -10px 0 26px; padding: 14px 16px; border: 1px dashed #303b55; border-radius: 14px; background: rgba(16,22,38,.6); }
+.embed-box summary { color: var(--mint); font-weight: 600; font-size: 14px; cursor: pointer; }
+.embed-box p { margin: 10px 0; color: var(--muted); font-size: 14px; }
+.embed-box textarea { width: 100%; padding: 10px; border: 1px solid #303b55; border-radius: 10px; background: rgba(8,12,22,.7); color: #dce2ef; font: 12px/1.5 ui-monospace, monospace; resize: vertical; }
+.embed-box .button { margin-top: 10px; }

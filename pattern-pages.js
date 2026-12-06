@@ -1,7 +1,7 @@
 'use strict';
 
 const { PATTERNS, PATTERN_BY_SLUG } = require('./patterns-data');
-const { SITE_ORIGIN, escapeHtml, breadcrumbSchema, breadcrumbs, renderPage, analyzerCta } = require('./site-layout');
+const { SITE_ORIGIN, escapeHtml, breadcrumbSchema, breadcrumbs, renderPage, analyzerCta, embedBox } = require('./site-layout');
 
 const PUBLISHED = '2026-12-06';
 const UPDATED_LABEL = 'December 6, 2026';
@@ -162,6 +162,7 @@ function patternPage(pattern) {
     <div class="page-layout">
       <article class="prose">
         <figure class="pattern-figure">${imgTag(pattern, 'shape')}<figcaption>The ${escapeHtml(pattern.name.toLowerCase())} on its own. Green bodies closed above their open; red bodies closed below.</figcaption></figure>
+        ${(() => { const svg = patternSvg(pattern.slug, 'shape'); return embedBox(`${SITE_ORIGIN}/patterns/img/${pattern.slug}-shape.svg`, url, `${pattern.name} candlestick pattern diagram`, Number(svg.match(/width="(\d+)"/)[1]), Number(svg.match(/height="(\d+)"/)[1])); })()}
         <div class="table-scroll"><table class="comparison-table pattern-facts"><tbody>
           <tr><th scope="row">Type</th><td>${CATEGORY_LABEL[pattern.category]} (${CANDLE_COUNT[pattern.category]} candle${CANDLE_COUNT[pattern.category] > 1 ? 's' : ''})</td></tr>
           <tr><th scope="row">Usual reading</th><td>${BIAS_LABEL[pattern.bias]}</td></tr>
@@ -203,6 +204,7 @@ function patternPage(pattern) {
     path,
     title: `${pattern.title} | CandleTutor`,
     description: pattern.metaDescription,
+    scripts: ['/patterns-tools.min.js?v=20261206h'],
     schema: [
       { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: pattern.title, description: pattern.metaDescription, inLanguage: 'en', isPartOf: { '@id': `${SITE_ORIGIN}/#website` }, breadcrumb: { '@id': `${url}#breadcrumb` }, primaryImageOfPage: { '@type': 'ImageObject', url: `${SITE_ORIGIN}/patterns/img/${pattern.slug}-shape.svg` } },
       breadcrumbSchema(url, crumbs),
@@ -311,7 +313,7 @@ function cheatSheetPage() {
       { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: 'Candlestick patterns cheat sheet', inLanguage: 'en', isPartOf: { '@id': `${SITE_ORIGIN}/#website` }, breadcrumb: { '@id': `${url}#breadcrumb` } },
       breadcrumbSchema(url, crumbs)
     ],
-    scripts: ['/patterns-tools.min.js?v=20261206e'],
+    scripts: ['/patterns-tools.min.js?v=20261206h'],
     body
   });
 }
@@ -352,7 +354,7 @@ function quizPage() {
       { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: 'Candlestick pattern quiz', inLanguage: 'en', isPartOf: { '@id': `${SITE_ORIGIN}/#website` }, breadcrumb: { '@id': `${url}#breadcrumb` } },
       breadcrumbSchema(url, crumbs)
     ],
-    scripts: ['/patterns-tools.min.js?v=20261206e'],
+    scripts: ['/patterns-tools.min.js?v=20261206h'],
     body
   });
 }

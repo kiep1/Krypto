@@ -2,7 +2,7 @@
 
 const calc = require('./indicators-calc');
 const { INDICATORS, INDICATOR_BY_SLUG, EXTERNAL } = require('./indicators-data');
-const { SITE_ORIGIN, escapeHtml, breadcrumbSchema, breadcrumbs, renderPage, analyzerCta } = require('./site-layout');
+const { SITE_ORIGIN, escapeHtml, breadcrumbSchema, breadcrumbs, renderPage, analyzerCta, embedBox } = require('./site-layout');
 
 const PUBLISHED = '2026-12-06';
 const META_LINE = 'AI-assisted educational content · Charts calculated from sample data with the formulas shown · Not reviewed by an investment adviser · Updated December 6, 2026';
@@ -247,6 +247,7 @@ function indicatorPage(ind) {
         <ol>${ind.formula.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}</ol>
         <h2 id="chart">${escapeHtml(ind.name)} on a chart</h2>
         <figure class="pattern-figure indicator-figure">${imgTag(ind, false)}<figcaption>${escapeHtml(ind.name)} calculated with the formula above on a sample price series (not real market data), so you can see how it behaves in a range, an advance and a decline.</figcaption></figure>
+        ${(() => { const svg = built(ind.slug).svg; return embedBox(`${SITE_ORIGIN}/indicators/img/${ind.slug}.svg`, url, `${ind.name} indicator on a sample price chart`, Number(svg.match(/width="(\d+)"/)[1]), Number(svg.match(/height="(\d+)"/)[1])); })()}
         <h2 id="worked">Worked example</h2>
         <p>The last values from the sample chart above${ex.note ? '. ' + escapeHtml(ex.note) : ''}:</p>
         <div class="table-scroll"><table class="comparison-table"><thead><tr>${ex.head.map((h) => `<th scope="col">${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${ex.rows.map((r) => `<tr>${r.map((c) => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
@@ -280,6 +281,7 @@ function indicatorPage(ind) {
     path,
     title: `${ind.title} | CandleTutor`,
     description: ind.metaDescription,
+    scripts: ['/patterns-tools.min.js?v=20261206h'],
     schema: [
       { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: ind.title, description: ind.metaDescription, inLanguage: 'en', isPartOf: { '@id': `${SITE_ORIGIN}/#website` }, breadcrumb: { '@id': `${url}#breadcrumb` }, primaryImageOfPage: { '@type': 'ImageObject', url: `${SITE_ORIGIN}/indicators/img/${ind.slug}.svg` } },
       breadcrumbSchema(url, crumbs),
