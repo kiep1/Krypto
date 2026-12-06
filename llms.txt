@@ -5,8 +5,11 @@
 ## Main pages
 - [Home and chart analyzer](https://www.candletutor.com/): Upload a chart screenshot for an educational explanation of visible evidence and possible scenarios.
 - [How chart analysis works](https://www.candletutor.com/how-it-works): Learn how to prepare an image, add context, and review an analysis responsibly.
-- [Learning guides](https://www.candletutor.com/learn): Browse public chart-reading and risk-management guides.
-- [Trading lessons](https://www.candletutor.com/lessons): Explore the structured course; the first three lessons are free and further lessons require Premium.
+- [Learning guides](https://www.candletutor.com/learn): Browse free, public chart-reading, AI chart analysis, order-execution, crypto-risk, and risk-management guides. Every article is free to read.
+- [Trading lessons](https://www.candletutor.com/lessons): Explore the structured course; the first three complete lessons are free; previews of the remaining eight are public, while the complete lessons require Premium. Public learning guides are free.
+- [AI chart analysis guide](https://www.candletutor.com/learn/ai-chart-analysis): How to prepare a screenshot, verify generated explanations, and understand limitations.
+- [Order types explained](https://www.candletutor.com/learn/order-types-explained): Differences between market, limit, stop, and stop-limit orders.
+- [Crypto custody risks](https://www.candletutor.com/learn/crypto-custody-risks): A beginner checklist for wallet access, recovery, custody, and counterparty questions.
 - [Support and resistance](https://www.candletutor.com/learn/support-and-resistance): Educational guide to identifying and interpreting chart levels.
 - [Technical analysis](https://www.candletutor.com/learn/technical-analysis): Beginner guide to chart structure, evidence, and uncertainty.
 - [Chart patterns](https://www.candletutor.com/learn/chart-patterns): Learn to treat patterns as hypotheses that need context.
