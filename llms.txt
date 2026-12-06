@@ -12,7 +12,8 @@
 - [Crypto custody risks](https://www.candletutor.com/learn/crypto-custody-risks): A beginner checklist for wallet access, recovery, custody, and counterparty questions.
 - [Support and resistance](https://www.candletutor.com/learn/support-and-resistance): Educational guide to identifying and interpreting chart levels.
 - [Technical analysis](https://www.candletutor.com/learn/technical-analysis): Beginner guide to chart structure, evidence, and uncertainty.
-- [Chart patterns](https://www.candletutor.com/learn/chart-patterns): Learn to treat patterns as hypotheses that need context.
+- [Chart pattern library](https://www.candletutor.com/chart-patterns): 12 chart patterns (head and shoulders, double top/bottom, triangles, flags, wedges, cup and handle) with diagrams, confirmation, measured targets and invalidation.
+- [Chart patterns cheat sheet](https://www.candletutor.com/chart-patterns/cheat-sheet): Printable one-page summary of the chart patterns.
 - [Risk management](https://www.candletutor.com/learn/risk-management): Educational information about uncertainty and risk controls.
 - [How to read candlestick charts](https://www.candletutor.com/learn/how-to-read-candlestick-charts): Open, high, low, close, bodies and wicks explained for beginners, with a practice routine.
 - [Candlestick pattern library](https://www.candletutor.com/patterns): 19 candlestick patterns with diagrams, chart examples, rules, confirmation and invalidation.

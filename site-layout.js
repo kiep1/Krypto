@@ -4,7 +4,7 @@
 const SITE_ORIGIN = 'https://www.candletutor.com';
 const CONTACT_EMAIL = 'candletutor@gmail.com';
 const OPERATOR_NAME = 'Hubert Kopczynski';
-const ASSET_VERSION = '20261206h';
+const ASSET_VERSION = '20261206i';
 
 const BRAND_SVG = '<svg viewBox="0 0 40 40" focusable="false"><path d="M20 7v26" stroke="#70f0c0" stroke-width="2" stroke-linecap="round"/><rect x="14" y="14" width="12" height="13" rx="2" fill="#70f0c0"/><path d="M16 18h8" stroke="#101626" stroke-width="1.5" stroke-linecap="round"/><path d="M20 5v2M20 33v2" stroke="#a99bff" stroke-width="2" stroke-linecap="round"/></svg>';
 
@@ -50,7 +50,7 @@ function footer() {
   return `<footer class="footer site-footer">
   <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">${BRAND_SVG}</span><span>CandleTutor</span></a>
   <nav class="footer-links" aria-label="Footer navigation">
-    <a href="/about">About</a><a href="/how-it-works">How it works</a><a href="/learn">Learning guides</a><a href="/patterns">Candlestick patterns</a><a href="/indicators">Indicators</a><a href="/lessons">Trading lessons</a><a href="/faq">FAQ</a><a href="/pricing">Pricing</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/contact">Contact</a><a href="#" data-cookie-settings>Cookie settings</a>
+    <a href="/about">About</a><a href="/how-it-works">How it works</a><a href="/learn">Learning guides</a><a href="/patterns">Candlestick patterns</a><a href="/chart-patterns">Chart patterns</a><a href="/indicators">Indicators</a><a href="/lessons">Trading lessons</a><a href="/faq">FAQ</a><a href="/pricing">Pricing</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/contact">Contact</a><a href="#" data-cookie-settings>Cookie settings</a>
   </nav>
   <span>Built for learning, not promises of profit. · <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></span>
 </footer>`;
@@ -59,6 +59,8 @@ function footer() {
 // page: { path, title, description, ogType, robots, schema (array of graph nodes), body, scripts, extraHead }
 function renderPage(page) {
   const url = SITE_ORIGIN + page.path;
+  // Keep titles short enough for search results: drop the brand suffix when the title is long.
+  if (page.title.endsWith(' | CandleTutor') && page.title.length > 65) page = { ...page, title: page.title.slice(0, -' | CandleTutor'.length) };
   const ogImage = page.ogImage || `${SITE_ORIGIN}/og-image.png`;
   const graph = [
     { '@type': 'Organization', '@id': `${SITE_ORIGIN}/#organization`, name: 'CandleTutor', url: `${SITE_ORIGIN}/`, logo: `${SITE_ORIGIN}/favicon.png`, email: CONTACT_EMAIL, founder: { '@type': 'Person', name: OPERATOR_NAME } },

@@ -188,6 +188,7 @@ function patternPage(pattern) {
         <div class="pattern-grid pattern-grid-small">${related.map(patternCard).join('')}</div>
         <h2 id="practise">Practise recognising it</h2>
         <p>Test yourself with the <a href="/patterns/quiz">candlestick pattern quiz</a>, keep the <a href="/patterns/cheat-sheet">printable cheat sheet</a> next to your charts, or upload your own screenshot to the <a href="/#analyzer">chart analyzer</a> for an educational explanation of what is visible.</p>
+        <p>To go deeper, read the free lesson <a href="/lessons/candlesticks-timeframes">Candlesticks and timeframes</a> and the lesson on <a href="/lessons/support-resistance-zones">support and resistance as zones</a>. Many traders also check a momentum or volume reading alongside a pattern — see <a href="/learn/rsi-indicator">RSI</a>, <a href="/indicators/obv">On-Balance Volume</a> and <a href="/indicators/atr">ATR</a> for sizing stops.</p>
         <h2 id="faq">Frequently asked questions</h2>
         ${pattern.faq.map((item) => `<h3>${escapeHtml(item.q)}</h3><p>${escapeHtml(item.a)}</p>`).join('')}
         <div class="callout warning"><p>This page is educational and is not investment advice. Candlestick patterns describe past price behaviour; they do not guarantee what happens next, and any trade can lose money.</p></div>
@@ -243,7 +244,7 @@ function hubPage() {
       </ul>
       <h2 id="reliability">How reliable are candlestick patterns?</h2>
       <p>Less reliable than most social-media content suggests. Academic and practitioner studies have produced mixed results: some find small effects in certain markets and periods, others find that the effects disappear after trading costs or fail on new data. Many patterns are also defined loosely, so two people can disagree about whether a candle “counts”.</p>
-      <p>It is safer to use patterns to organise observations and build scenarios than to treat them as buy or sell triggers: state what you see, what would support the idea, and what would invalidate it. Plan the risk first with the <a href="/learn/position-size-calculator">position size calculator</a>, and read <a href="/learn/risk-management">risk management basics</a>. For larger shapes that develop over weeks, see <a href="/learn/chart-patterns">chart patterns</a>.</p>
+      <p>It is safer to use patterns to organise observations and build scenarios than to treat them as buy or sell triggers: state what you see, what would support the idea, and what would invalidate it. Plan the risk first with the <a href="/learn/position-size-calculator">position size calculator</a>, and read <a href="/learn/risk-management">risk management basics</a>. For larger shapes that develop over weeks, see <a href="/chart-patterns">chart patterns</a>.</p>
       <h2 id="checklist">A checklist before you trust a pattern</h2>
       <ol>
         <li>Which timeframe is the pattern on, and what does the higher timeframe look like?</li>

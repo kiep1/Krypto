@@ -264,7 +264,7 @@ function indicatorPage(ind) {
         <ul>${ind.mistakes.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}</ul>
         <h2 id="related">Related indicators and guides</h2>
         <div class="card-grid">${ind.related.map(relatedCard).join('')}</div>
-        <p>Indicators work best combined with price structure. Read the <a href="/patterns">candlestick pattern library</a>, or upload a screenshot to the <a href="/#analyzer">chart analyzer</a> for an educational explanation of what is visible.</p>
+        <p>Indicators work best combined with price structure. Read the <a href="/patterns">candlestick pattern library</a>, the lesson on <a href="/lessons/indicators-in-context">indicators in context</a>, or upload a screenshot to the <a href="/#analyzer">chart analyzer</a> for an educational explanation of what is visible.</p>
         <h2 id="faq">Frequently asked questions</h2>
         ${ind.faq.map((item) => `<h3>${escapeHtml(item.q)}</h3><p>${escapeHtml(item.a)}</p>`).join('')}
         <div class="callout warning"><p>This page is educational and is not investment advice. Indicators are calculated from past prices and volume; they do not predict what happens next, and any trade can lose money.</p></div>

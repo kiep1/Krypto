@@ -5,9 +5,10 @@ const rateLimit = require('express-rate-limit');
 const OpenAI = require('openai');
 const path = require('path');
 const fs = require('node:fs');
-const { LESSON_BY_SLUG } = require('./lessons');
+const { LESSON_BY_SLUG, LESSONS } = require('./lessons');
 const membership = require('./membership');
 const { registerPatternRoutes, patternOfTheDaySection } = require('./pattern-pages');
+const { registerChartPatternRoutes } = require('./chart-pattern-pages');
 const { registerToolRoutes } = require('./tool-pages');
 const { registerIndicatorRoutes } = require('./indicator-pages');
 const { registerIndexNowKey, submitChangedUrls } = require('./indexnow');
@@ -73,7 +74,6 @@ const pageRoutes = new Map([
   ['/learn/technical-analysis', 'technical-analysis.html'],
   ['/learn/risk-management', 'risk-management.html'],
   ['/learn/support-and-resistance', 'support-and-resistance.html'],
-  ['/learn/chart-patterns', 'chart-patterns.html'],
   ['/learn/how-to-read-candlestick-charts', 'how-to-read-candlestick-charts.html'],
   ['/learn/moving-averages', 'moving-averages.html'],
   ['/learn/rsi-indicator', 'rsi-indicator.html'],
@@ -110,6 +110,7 @@ app.get('/', (_req, res) => {
   res.type('html').send(HOME_TEMPLATE.replace('<!--PATTERN_OF_THE_DAY-->', patternOfTheDaySection(new Date())));
 });
 registerPatternRoutes(app);
+registerChartPatternRoutes(app);
 registerToolRoutes(app);
 registerIndicatorRoutes(app);
 app.get([...pageRoutes.keys()], (req, res, next) => {
@@ -169,18 +170,51 @@ function escapeHtml(value) {
 }
 
 function renderLessonMarkdown(markdown) {
-  const blocks = String(markdown || '').trim().split(/\n{2,}/);
-  return blocks.map((block) => {
-    const lines = block.split('\n');
+  // Blocks are separated by blank lines. A heading can be followed directly by text or a list in the
+  // same block, so render the heading and then the rest of the block (previously the rest was dropped).
+  const renderBlock = (block) => {
+    const lines = block.split('\n').filter((line) => line.trim() !== '');
+    if (!lines.length) return '';
     const heading = lines[0].match(/^(#{1,3})\s+(.+)$/);
     if (heading) {
       const level = Math.min(4, heading[1].length + 1);
-      return `<h${level}>${escapeHtml(heading[2])}</h${level}>`;
+      return `<h${level}>${escapeHtml(heading[2])}</h${level}>` + (lines.length > 1 ? renderBlock(lines.slice(1).join('\n')) : '');
     }
     if (lines.every((line) => /^\d+\.\s/.test(line))) return `<ol>${lines.map((line) => `<li>${escapeHtml(line.replace(/^\d+\.\s/, ''))}</li>`).join('')}</ol>`;
     if (lines.every((line) => /^-\s/.test(line))) return `<ul>${lines.map((line) => `<li>${escapeHtml(line.replace(/^-\s/, ''))}</li>`).join('')}</ul>`;
+    // A lead-in sentence followed by list items ("Keep three notes distinct:" + "1. ...").
+    const firstItem = lines.findIndex((line) => /^(\d+\.|-)\s/.test(line));
+    if (firstItem > 0 && lines.slice(firstItem).every((line) => /^(\d+\.|-)\s/.test(line))) {
+      return `<p>${lines.slice(0, firstItem).map(escapeHtml).join('<br>')}</p>` + renderBlock(lines.slice(firstItem).join('\n'));
+    }
     return `<p>${lines.map(escapeHtml).join('<br>')}</p>`;
-  }).join('\n');
+  };
+  return String(markdown || '').trim().split(/\n{2,}/).map(renderBlock).join('\n');
+}
+
+
+// Related free guides per lesson, plus previous/next links, so every lesson is linked from several pages.
+const LESSON_GUIDES = {
+  'chart-basics': [['/learn/how-to-read-candlestick-charts', 'How to read candlestick charts'], ['/learn/technical-analysis', 'Technical analysis for beginners']],
+  'candlesticks-timeframes': [['/patterns', 'Candlestick pattern library'], ['/patterns/cheat-sheet', 'Candlestick patterns cheat sheet']],
+  'market-structure': [['/chart-patterns', 'Chart pattern library'], ['/chart-patterns/head-and-shoulders', 'Head and shoulders pattern'], ['/indicators/adx', 'ADX: measuring trend strength']],
+  'support-resistance-zones': [['/learn/support-and-resistance', 'Support and resistance zones'], ['/indicators/fibonacci-retracement', 'Fibonacci retracement']],
+  'order-types-execution': [['/learn/order-types-explained', 'Order types explained'], ['/learn/risk-reward-calculator', 'Risk/reward calculator']],
+  'indicators-in-context': [['/indicators', 'Technical indicators explained'], ['/learn/rsi-indicator', 'RSI indicator'], ['/indicators/macd', 'MACD']],
+  'risk-and-position-sizing': [['/learn/position-size-calculator', 'Position size calculator'], ['/indicators/atr', 'ATR for stop distance'], ['/learn/risk-management', 'Risk management basics']],
+  'backtesting-and-paper-trading': [['/learn/paper-trading-for-beginners', 'Paper trading for beginners'], ['/learn/trading-journal-template', 'Trading journal template']],
+  'trading-journal': [['/learn/trading-journal-template', 'Trading journal template'], ['/learn/paper-trading-for-beginners', 'Paper trading for beginners']],
+  'crypto-market-risks': [['/learn/crypto-custody-risks', 'Crypto custody risks'], ['/indicators/vwap', 'VWAP in 24/7 markets']],
+  'trading-psychology': [['/learn/trading-journal-template', 'Trading journal template'], ['/learn/risk-management', 'Risk management basics']]
+};
+function lessonNavigation(lesson) {
+  const index = LESSONS.findIndex((item) => item.slug === lesson.slug);
+  const prev = LESSONS[index - 1];
+  const next = LESSONS[index + 1];
+  const guides = (LESSON_GUIDES[lesson.slug] || []).map(([href, text]) => `<li><a href="${href}">${escapeHtml(text)}</a></li>`).join('');
+  const premiumNote = lesson.access === 'premium' ? '<p>See <a href="/premium">what Premium includes</a> or compare <a href="/pricing">plans and pricing</a>.</p>' : '';
+  return `<section class="lesson-related"><h2>Related free guides</h2><ul>${guides}</ul>${premiumNote}</section>`
+    + `<nav class="pattern-pager" aria-label="Lesson navigation">${prev ? `<a href="/lessons/${prev.slug}">← Lesson ${prev.number}: ${escapeHtml(prev.title)}</a>` : '<span></span>'}<a href="/lessons">All lessons</a>${next ? `<a href="/lessons/${next.slug}">Lesson ${next.number}: ${escapeHtml(next.title)} →</a>` : '<span></span>'}</nav>`;
 }
 
 function injectTemplate(template, values) {
@@ -216,6 +250,7 @@ app.get('/lessons/:slug', async (req, res, next) => {
       summary: escapeHtml(lesson.summary),
       lessonBody: body,
       tutor,
+      lessonNav: lessonNavigation(lesson),
       schema: JSON.stringify({ '@context': 'https://schema.org', '@type': 'LearningResource', name: lesson.title, description: lesson.metaDescription || lesson.summary, inLanguage: 'en', isAccessibleForFree: lesson.access === 'free', url: canonical, provider: { '@type': 'Organization', name: 'CandleTutor', url: 'https://www.candletutor.com/' } }).replace(/</g, '\\u003c')
     });
     if (memberContentUnavailable) { res.status(503); res.setHeader('Retry-After', '300'); }

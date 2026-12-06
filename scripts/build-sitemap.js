@@ -8,14 +8,15 @@ const root = path.resolve(__dirname, '..');
 const { sitemapPaths: patternPaths, PATTERNS } = require(path.join(root, 'pattern-pages'));
 const { indicatorPaths, INDICATORS } = require(path.join(root, 'indicator-pages'));
 const { toolPaths } = require(path.join(root, 'tool-pages'));
+const { chartPatternPaths, CHART_PATTERNS } = require(path.join(root, 'chart-pattern-pages'));
 
 const ORIGIN = 'https://www.candletutor.com';
 const today = process.argv[2] || new Date().toISOString().slice(0, 10);
 const file = path.join(root, 'sitemap.xml');
 const current = fs.readFileSync(file, 'utf8');
-const generated = new Set([...patternPaths(), ...indicatorPaths(), ...toolPaths].map((p) => ORIGIN + p));
+const generated = new Set([...patternPaths(), ...indicatorPaths(), ...toolPaths, ...chartPatternPaths()].map((p) => ORIGIN + p));
 const previous = new Map([...current.matchAll(/<url><loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)].map((m) => [m[1], m[2]]));
-const statics = [...previous.entries()].filter(([loc]) => !generated.has(loc) && !loc.endsWith('/learn/candlestick-patterns'));
+const statics = [...previous.entries()].filter(([loc]) => !generated.has(loc) && !loc.endsWith('/learn/candlestick-patterns') && !loc.endsWith('/learn/chart-patterns'));
 
 function images(loc) {
   const p = loc.replace(ORIGIN, '');
@@ -23,6 +24,8 @@ function images(loc) {
   if (pattern) return [`/patterns/img/${pattern.slug}-shape.svg`, `/patterns/img/${pattern.slug}.svg`];
   const indicator = INDICATORS.find((x) => p === `/indicators/${x.slug}`);
   if (indicator) return [`/indicators/img/${indicator.slug}.svg`];
+  const chart = CHART_PATTERNS.find((x) => p === `/chart-patterns/${x.slug}`);
+  if (chart) return [`/chart-patterns/img/${chart.slug}.svg`];
   return [];
 }
 
