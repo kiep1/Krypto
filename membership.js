@@ -885,5 +885,6 @@ module.exports = {
   },
   premiumEnabled,
   getPrivateLesson: (slug) => privateLessons?.get(slug) || null,
-  isDatabaseReady: () => databaseReady
+  isDatabaseReady: () => databaseReady,
+  getPool: () => (databaseReady ? pool : null)
 };

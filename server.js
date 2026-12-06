@@ -10,6 +10,7 @@ const membership = require('./membership');
 const { registerPatternRoutes, patternOfTheDaySection } = require('./pattern-pages');
 const { registerToolRoutes } = require('./tool-pages');
 const { registerIndicatorRoutes } = require('./indicator-pages');
+const { registerIndexNowKey, submitChangedUrls } = require('./indexnow');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -46,6 +47,7 @@ app.get('/sitemap.xml', (_req, res) => {
   res.set({ 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
   res.sendFile(path.join(__dirname, 'sitemap.xml'));
 });
+registerIndexNowKey(app);
 app.get('/llms.txt', (_req, res) => {
   res.set({ 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
   res.sendFile(path.join(__dirname, 'llms.txt'));
@@ -134,6 +136,12 @@ app.get('/lessons-page.min.js', (_req, res) => res.sendFile(path.join(__dirname,
 app.get('/lesson-page.min.js', (_req, res) => res.sendFile(path.join(__dirname, 'lesson-page.min.js'), { maxAge: '1y', immutable: true }));
 app.get('/account.min.js', (_req, res) => res.sendFile(path.join(__dirname, 'account.min.js'), { maxAge: '1y', immutable: true }));
 app.get('/journal.min.js', (_req, res) => res.sendFile(path.join(__dirname, 'journal.min.js'), { maxAge: '1y', immutable: true }));
+const FONT_FILES = new Set(['dm-sans-latin-wght-normal.woff2', 'dm-sans-latin-ext-wght-normal.woff2', 'space-grotesk-latin-wght-normal.woff2', 'space-grotesk-latin-ext-wght-normal.woff2']);
+app.get('/fonts/:file', (req, res, next) => {
+  if (!FONT_FILES.has(req.params.file)) return next();
+  res.set('Access-Control-Allow-Origin', '*');
+  res.sendFile(path.join(__dirname, 'fonts', req.params.file), { maxAge: '1y', immutable: true });
+});
 app.get('/consent.min.js', (_req, res) => res.sendFile(path.join(__dirname, 'consent.min.js'), { maxAge: '1y', immutable: true }));
 app.get('/patterns-tools.min.js', (_req, res) => res.sendFile(path.join(__dirname, 'patterns-tools.min.js'), { maxAge: '1y', immutable: true }));
 app.get('/favicon.svg', (_req, res) => res.sendFile(path.join(__dirname, 'favicon.svg'), { maxAge: '7d' }));
@@ -322,7 +330,11 @@ app.use((err, _req, res, next) => {
 // Listen immediately so crawlers and health checks never wait on database start-up.
 app.listen(PORT, () => console.log(`CandleTutor is running on port ${PORT}`));
 membership.initializeDatabase()
-  .then(() => console.log('Database ready'))
+  .then(() => {
+    console.log('Database ready');
+    // Tell IndexNow search engines about new or changed pages a minute after start-up.
+    setTimeout(() => submitChangedUrls(membership.getPool()).catch((error) => console.error('IndexNow error:', error.message)), 60 * 1000).unref();
+  })
   .catch((error) => console.error('Database initialization failed; member features remain disabled:', error.message));
 
 // Free-tier hosts spin the app down after ~15 min without traffic; a cold start can make Googlebot time out.

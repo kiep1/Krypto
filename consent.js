@@ -43,7 +43,7 @@
     box.setAttribute('role', 'dialog');
     box.setAttribute('aria-label', 'Cookies');
     const text = document.createElement('p');
-    text.innerHTML = 'We use cookies to analyse site traffic and improve your experience. You can accept or decline them. <a href="/privacy#analytics">Learn more</a>';
+    text.innerHTML = 'We use cookies to analyse site traffic and improve your experience. You can accept or decline them. <a href="/privacy#analytics">Read our cookie policy</a>';
     const actions = document.createElement('div');
     actions.className = 'consent-actions';
     const decline = document.createElement('button');

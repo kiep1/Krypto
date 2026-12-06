@@ -4,7 +4,7 @@
 const SITE_ORIGIN = 'https://www.candletutor.com';
 const CONTACT_EMAIL = 'candletutor@gmail.com';
 const OPERATOR_NAME = 'Hubert Kopczynski';
-const ASSET_VERSION = '20261206e';
+const ASSET_VERSION = '20261206g';
 
 const BRAND_SVG = '<svg viewBox="0 0 40 40" focusable="false"><path d="M20 7v26" stroke="#70f0c0" stroke-width="2" stroke-linecap="round"/><rect x="14" y="14" width="12" height="13" rx="2" fill="#70f0c0"/><path d="M16 18h8" stroke="#101626" stroke-width="1.5" stroke-linecap="round"/><path d="M20 5v2M20 33v2" stroke="#a99bff" stroke-width="2" stroke-linecap="round"/></svg>';
 
@@ -86,9 +86,7 @@ function renderPage(page) {
   <meta name="twitter:description" content="${escapeHtml(page.description)}">
   <meta name="twitter:image" content="${ogImage}">
   <link rel="icon" href="/favicon.png" sizes="192x192" type="image/png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.min.css?v=${ASSET_VERSION}">
   ${jsonLd({ '@context': 'https://schema.org', '@graph': graph })}
   ${page.extraHead || ''}
@@ -99,8 +97,8 @@ ${header()}
 ${page.body}
 </main>
 ${footer()}
-<script src="/member.min.js?v=20261206e" defer></script>
-<script src="/consent.min.js?v=20261206f" defer></script>
+<script src="/member.min.js?v=20261206g" defer></script>
+<script src="/consent.min.js?v=20261206g" defer></script>
 ${(page.scripts || []).map((src) => `<script src="${src}" defer></script>`).join('\n')}
 </body>
 </html>`;
