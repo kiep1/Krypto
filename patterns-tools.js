@@ -104,7 +104,10 @@
       const message = document.createElement('p');
       message.className = 'pq-result';
       message.textContent = `Round complete: ${score} / ${ROUND}. ${score === ROUND ? 'Perfect round!' : score >= ROUND * 0.7 ? 'Strong result — try “In context” mode next.' : 'Review the cheat sheet and try again.'}`;
-      feedback.append(message);
+      const next = document.createElement('p');
+      next.className = 'pq-next-step';
+      next.innerHTML = 'Next step: <a href="/#analyzer">analyze a real chart for free</a> or study the <a href="/lessons">structured lessons</a>.';
+      feedback.append(message, next);
       restartButton.hidden = false;
       showBest();
     }

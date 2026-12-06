@@ -218,20 +218,20 @@ app.get('/lessons/:slug', async (req, res, next) => {
 const resultSchema = {
   type: 'object', additionalProperties: false,
   properties: {
-    signal: { type: 'string', enum: ['BUY', 'SELL', 'WAIT'] },
+    scenario: { type: 'string', enum: ['BULLISH', 'BEARISH', 'NO_CLEAR_EDGE'] },
     score: { type: 'integer', minimum: 0, maximum: 100 },
     risk: { type: 'string', enum: ['LOW', 'MODERATE', 'HIGH', 'UNKNOWN'] },
     risk_reason: { type: 'string' },
-    entry: { type: 'string' },
-    stop_loss: { type: 'string' },
-    take_profit_1: { type: 'string' },
-    take_profit_2: { type: 'string' },
-    reward_risk: { type: 'string' },
+    support: { type: 'string' },
+    resistance: { type: 'string' },
+    confirmation: { type: 'string' },
+    invalidation_level: { type: 'string' },
+    patterns: { type: 'string' },
     rationale: { type: 'string' },
     invalidation: { type: 'string' },
     analysis: { type: 'string' }
   },
-  required: ['signal','score','risk','risk_reason','entry','stop_loss','take_profit_1','take_profit_2','reward_risk','rationale','invalidation','analysis']
+  required: ['scenario','score','risk','risk_reason','support','resistance','confirmation','invalidation_level','patterns','rationale','invalidation','analysis']
 };
 
 app.post('/api/analyze', (req, res) => {
@@ -240,22 +240,28 @@ app.post('/api/analyze', (req, res) => {
     let reservation = null;
     try {
       membership.assertSameOrigin(req);
-      reservation = await membership.reserveAnalysis(req);
+      reservation = req.user ? await membership.reserveAnalysis(req) : await membership.reserveGuestAnalysis(req);
       if (!process.env.OPENAI_API_KEY) throw Object.assign(new Error('AI is not configured. Add OPENAI_API_KEY in the Render environment settings.'), { status: 503 });
       if (!req.file) throw Object.assign(new Error('Upload a chart image.'), { status: 400 });
       const instrument = String(req.body.instrument || 'Not provided').slice(0, 100);
       const timeframe = String(req.body.timeframe || 'Not provided').slice(0, 50);
       const question = String(req.body.question || '').slice(0, 1200);
       const dataUrl = `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`;
-      const prompt = `You are CandleTutor, an educational technical analysis assistant. Respond in English. Analyze only information visible in the uploaded image. Do not invent prices, indicators, timeframes, or patterns. If the chart is unreadable or does not support a scenario, choose WAIT. BUY and SELL are possible educational scenarios only, never instructions to trade.
+      const prompt = `You are CandleTutor, an educational technical analysis tutor. Respond in English. Analyze only information visible in the uploaded image. Do not invent prices, indicators, timeframes, or patterns. You explain what a chart shows; you never tell anyone to buy, sell, enter, exit, or where to place orders.
 
 Instrument: ${instrument}
 Timeframe: ${timeframe}
 User question: ${question || 'None'}
 
-Return data matching the JSON schema. signal: BUY for a possible bullish scenario, SELL for a bearish scenario, WAIT when there is no reliable edge or the image is insufficient. score rates the quality/completeness of evidence from 0-100; it is NEVER the probability of profit. risk rates interpretive uncertainty, not market risk calculated from data. The entry, stop_loss, take_profit_1, take_profit_2, and reward_risk fields must contain a short level/description or exactly "Cannot be reliably determined from this image". Never guess prices. Give specific levels only when the scale and levels are legible. If there is no basis for levels, do not force them. Do not present this as a current market signal; you do not have access to live market quotes.
-
-In rationale, explain the scenario in 2-4 sentences. invalidation describes what would weaken or invalidate the interpretation. Write analysis as a clear, detailed English explanation with headings: What the chart shows; Trend and structure; Possible patterns; Support and resistance; Bullish scenario; Bearish scenario; A lesson for beginners; Image limitations; A review question. Clearly distinguish observations from hypotheses. State that this is educational material, not investment advice.`;
+Return data matching the JSON schema.
+- scenario: BULLISH if the visible evidence leans toward a bullish interpretation, BEARISH if it leans bearish, NO_CLEAR_EDGE when the evidence is mixed, the chart is unreadable, or the image is insufficient. This describes how the visible structure can be read; it is not a forecast or an instruction.
+- score rates the quality and completeness of the visible evidence from 0-100; it is NEVER a probability of profit.
+- risk rates interpretive uncertainty, not market risk calculated from data. risk_reason explains it in 1-2 sentences.
+- support and resistance: describe the visible areas where price has reacted, with approximate levels only when the price scale is legible; otherwise exactly "Not legible in this image".
+- confirmation: what visible price behaviour would support the scenario (for example a close above a described area). invalidation_level: the visible area or behaviour that would contradict it. Use descriptive wording, not order instructions; never use the words entry, stop loss, take profit, or target.
+- patterns: candlestick or chart patterns that are clearly visible, or "None clearly visible".
+- rationale: 2-4 sentences explaining the reading. invalidation: what would weaken or invalidate the interpretation.
+- analysis: a clear, detailed English explanation with headings: What the chart shows; Trend and structure; Possible patterns; Support and resistance; Bullish reading; Bearish reading; A lesson for beginners; Image limitations; A review question. Clearly distinguish observations from hypotheses. State that this is educational material, not investment advice, and that you have no access to live market data.`;
       const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
       const response = await client.responses.create({
         model: process.env.OPENAI_MODEL || 'gpt-4.1-mini',
@@ -263,23 +269,24 @@ In rationale, explain the scenario in 2-4 sentences. invalidation describes what
           { type: 'input_text', text: prompt },
           { type: 'input_image', image_url: dataUrl, detail: 'high' }
         ] }],
-        text: { format: { type: 'json_schema', name: 'chartmentor_analysis', strict: true, schema: resultSchema } },
+        text: { format: { type: 'json_schema', name: 'candletutor_reading', strict: true, schema: resultSchema } },
         max_output_tokens: 2200
       });
       let result;
       try { result = JSON.parse(response.output_text || '{}'); }
       catch { throw Object.assign(new Error('AI returned an invalid analysis format. Please try again.'), { status: 502 }); }
-      if (!['BUY', 'SELL', 'WAIT'].includes(result.signal)) result.signal = 'WAIT';
+      if (!['BULLISH', 'BEARISH', 'NO_CLEAR_EDGE'].includes(result.scenario)) result.scenario = 'NO_CLEAR_EDGE';
       if (!Number.isInteger(result.score)) result.score = 0;
       const normalizedResult = { ...result, analysis: result.analysis || 'No detailed analysis provided.' };
-      const usage = reservation ? { used: reservation.used, limit: reservation.limit, remaining: Math.max(0, reservation.limit - reservation.used), resetsAt: '00:00 UTC' } : null;
+      const usage = reservation ? { used: reservation.used, limit: reservation.limit, remaining: Math.max(0, reservation.limit - reservation.used), resetsAt: '00:00 UTC', guest: Boolean(reservation.guest) } : null;
+      membership.trackEvent(reservation?.guest ? 'guest_analysis' : 'member_analysis');
       reservation = null;
       res.setHeader('Cache-Control', 'private, no-store');
       res.json({ ...normalizedResult, usage });
     } catch (e) {
       if (reservation) await membership.releaseAnalysis(reservation);
       console.error('Analysis request failed:', e?.status || '', e?.message || 'unknown error');
-      if (e?.code === 'AUTH_REQUIRED' || e?.code === 'DAILY_LIMIT' || e?.code === 'FEATURES_UNAVAILABLE') return res.status(e.status).json({ error: e.message, code: e.code });
+      if (['AUTH_REQUIRED', 'DAILY_LIMIT', 'GUEST_LIMIT', 'FEATURES_UNAVAILABLE'].includes(e?.code)) return res.status(e.status).json({ error: e.message, code: e.code });
       if (e?.status === 403) return res.status(403).json({ error: e.message });
       if (e?.status === 503) return res.status(503).json({ error: e.message });
       if (e?.status === 401) return res.status(502).json({ error: 'The API key was rejected. Check OPENAI_API_KEY in the Render settings.' });

@@ -1,7 +1,7 @@
 'use strict';
 
 const { PATTERNS, PATTERN_BY_SLUG } = require('./patterns-data');
-const { SITE_ORIGIN, escapeHtml, breadcrumbSchema, breadcrumbs, renderPage } = require('./site-layout');
+const { SITE_ORIGIN, escapeHtml, breadcrumbSchema, breadcrumbs, renderPage, analyzerCta } = require('./site-layout');
 
 const PUBLISHED = '2026-12-06';
 const UPDATED_LABEL = 'December 6, 2026';
@@ -175,6 +175,7 @@ function patternPage(pattern) {
         <h2 id="example">${escapeHtml(pattern.name)} example on a chart</h2>
         <figure class="pattern-figure">${imgTag(pattern, 'context', 'loading="lazy"')}<figcaption>An illustrative ${escapeHtml(pattern.name.toLowerCase())} in context. Earlier candles are dimmed; the highlighted area is the pattern.${confirmNote}</figcaption></figure>
         <p>Read the example from left to right: first the move that came before, then the pattern, then what happened next. The same shape in a different location can mean something different, so always describe the context before naming the pattern. If you are new to candles, start with <a href="/learn/how-to-read-candlestick-charts">how to read candlestick charts</a>.</p>
+        ${analyzerCta(`Think you see a ${pattern.name.toLowerCase()} on your chart?`, `Upload a screenshot and get an educational reading of what is visible: the trend before it, support and resistance, the patterns the AI can see, and what would confirm or contradict the idea.`)}
         <h2 id="confirmation">How traders confirm a ${escapeHtml(pattern.name.toLowerCase())}</h2>
         <p>${escapeHtml(pattern.confirmation)}</p>
         <h2 id="failure">When the ${escapeHtml(pattern.name.toLowerCase())} fails</h2>
@@ -228,6 +229,7 @@ function hubPage() {
     <div class="prose pattern-hub">
       <p>A candlestick pattern is a named arrangement of one to three candles. Each name is shorthand for a description of price behaviour, such as “price fell, then recovered most of the move within the same period”. Treat every pattern as a <em>hypothesis</em>: it says something about how a period ended, and whether it matters depends on where it appears and what happens afterwards.</p>
       ${sections}
+      ${analyzerCta('Not sure which pattern you are looking at?', 'Upload a chart screenshot and the analyzer will describe the visible structure and any patterns it can identify, with what would confirm or contradict them.')}
       <h2 id="context">Why context matters more than the name</h2>
       <p>The same shape can mean very different things depending on its surroundings. A hammer and a hanging man are identical candles; only the move before them differs. Before taking a pattern seriously, check:</p>
       <ul>
@@ -288,6 +290,7 @@ function cheatSheetPage() {
       <div class="hero-actions no-print"><button class="button primary" type="button" id="print-sheet">Print or save as PDF</button><a class="button secondary" href="/patterns/quiz">Test yourself</a></div>
     </header>
     ${groups}
+    ${analyzerCta('Spotted a pattern on a real chart?', 'Upload the screenshot for an educational second opinion on what the chart shows.')}
     <div class="prose cheat-notes">
       <h2>How to use this cheat sheet</h2>
       <ol>
@@ -308,7 +311,7 @@ function cheatSheetPage() {
       { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: 'Candlestick patterns cheat sheet', inLanguage: 'en', isPartOf: { '@id': `${SITE_ORIGIN}/#website` }, breadcrumb: { '@id': `${url}#breadcrumb` } },
       breadcrumbSchema(url, crumbs)
     ],
-    scripts: ['/patterns-tools.min.js?v=20261206'],
+    scripts: ['/patterns-tools.min.js?v=20261206d'],
     body
   });
 }
@@ -334,6 +337,7 @@ function quizPage() {
       <div class="pq-actions"><button class="button primary" type="button" id="pq-next" hidden>Next question</button><button class="button secondary" type="button" id="pq-restart" hidden>Play again</button></div>
       <p class="pq-best" id="pq-best"></p>
     </section>
+    ${analyzerCta('Ready for a real chart?', 'Recognising a pattern in a diagram is step one. Upload a screenshot of a real chart and see how the analyzer reads its context.')}
     <div class="prose pattern-hub">
       <h2>How the quiz works</h2>
       <p>Each round shows ten patterns in random order. In “Shape only” mode you see the pattern on its own; in “In context” mode you see it after the move that came before it, which is how it appears on a real chart. Remember that some patterns share a shape: a hammer and a hanging man look the same, and only the prior trend tells them apart.</p>
@@ -348,7 +352,7 @@ function quizPage() {
       { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: 'Candlestick pattern quiz', inLanguage: 'en', isPartOf: { '@id': `${SITE_ORIGIN}/#website` }, breadcrumb: { '@id': `${url}#breadcrumb` } },
       breadcrumbSchema(url, crumbs)
     ],
-    scripts: ['/patterns-tools.min.js?v=20261206'],
+    scripts: ['/patterns-tools.min.js?v=20261206d'],
     body
   });
 }

@@ -23,7 +23,7 @@
   <meta name="twitter:description" content="Use CandleTutor’s AI chart analysis tool to review a trading-chart screenshot, study visible evidence and possible scenarios, then learn from free guides. No live data or trade signals.">
   <meta name="twitter:image" content="https://www.candletutor.com/og-image.png">
   <link rel="icon" href="/favicon.png" sizes="192x192" type="image/png">
-  <link rel="stylesheet" href="/styles.min.css?v=20261206c">
+  <link rel="stylesheet" href="/styles.min.css?v=20261206d">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.candletutor.com/#organization","name":"CandleTutor","url":"https://www.candletutor.com/","logo":{"@type":"ImageObject","url":"https://www.candletutor.com/favicon.png"}},{"@type":"WebSite","@id":"https://www.candletutor.com/#website","name":"CandleTutor","alternateName":"Candle Tutor","url":"https://www.candletutor.com/","inLanguage":"en","publisher":{"@id":"https://www.candletutor.com/#organization"}},{"@type":"WebPage","@id":"https://www.candletutor.com/#webpage","name":"CandleTutor AI Chart Analyzer | Learn from Charts","url":"https://www.candletutor.com/","description":"Use CandleTutor’s AI chart analysis tool to review a trading-chart screenshot, study visible evidence and possible scenarios, then learn from free guides. No live data or trade signals.","inLanguage":"en","isPartOf":{"@id":"https://www.candletutor.com/#website"}}]}</script>
 </head>
 <body>
@@ -164,7 +164,7 @@
           <button class="button primary analyze-button" id="analyze-button" type="submit">
             <span>✦</span> Analyze chart <span class="button-arrow">→</span>
           </button>
-          <p class="form-note">Free plan: 3 completed analyses per UTC day. Premium: up to 30. Sign in to analyze and track your daily usage. Completed analyses count whether or not you save the report. For learning only; not investment advice.</p>
+          <p class="form-note">Try it without an account: 1 free analysis a day. Free account: 3 a day. Premium: up to 30. For learning only; not investment advice.</p>
         </form>
       </div>
 
@@ -179,9 +179,9 @@
           <h4>Your analysis starts here</h4>
           <p>Upload a chart to see a possible scenario, the quality of the evidence, risk, and a detailed explanation.</p>
           <div class="empty-checks">
-            <span>✓ Signal and rationale</span>
-            <span>✓ Stop Loss / Take Profit, if legible</span>
-            <span>✓ Scenarios and limitations</span>
+            <span>✓ Bullish, bearish or no-clear-edge reading</span>
+            <span>✓ Visible support, resistance and patterns</span>
+            <span>✓ What would confirm or contradict it</span>
           </div>
         </div>
 
@@ -194,6 +194,7 @@
           <div class="error-icon">!</div>
           <h4>Analysis failed</h4>
           <p id="error-message">Try again.</p>
+          <a class="button primary" id="error-cta" href="/account?next=analyzer" hidden>Create a free account</a>
           <button class="button secondary" id="retry-button" type="button">Try again</button>
         </div>
 
@@ -201,8 +202,8 @@
           <div class="signal-card" id="signal-card">
             <div class="signal-main">
               <div>
-                <span class="signal-label">POSSIBLE SCENARIO</span>
-                <div class="signal-word" id="signal-word">WAIT</div>
+                <span class="signal-label">HOW THE CHART READS</span>
+                <div class="signal-word" id="signal-word">No clear edge</div>
                 <p id="signal-rationale"></p>
               </div>
               <div class="score-ring" id="score-ring"><strong id="score-value">—</strong><span>/ 100</span></div>
@@ -213,23 +214,29 @@
             </div>
           </div>
 
-          <div class="levels-heading"><h4>Scenario plan</h4><span>If levels are legible</span></div>
+          <div class="levels-heading"><h4>Key areas on the chart</h4><span>If the price scale is legible</span></div>
           <div class="levels-grid">
-            <div class="level-box"><span>POSSIBLE ENTRY</span><strong id="entry-value">—</strong></div>
-            <div class="level-box stop"><span>STOP LOSS</span><strong id="sl-value">—</strong></div>
-            <div class="level-box target"><span>TAKE PROFIT 1</span><strong id="tp1-value">—</strong></div>
-            <div class="level-box target"><span>TAKE PROFIT 2</span><strong id="tp2-value">—</strong></div>
+            <div class="level-box target"><span>VISIBLE SUPPORT</span><strong id="support-value">—</strong></div>
+            <div class="level-box stop"><span>VISIBLE RESISTANCE</span><strong id="resistance-value">—</strong></div>
+            <div class="level-box"><span>WHAT WOULD CONFIRM IT</span><strong id="confirmation-value">—</strong></div>
+            <div class="level-box"><span>WHAT WOULD CONTRADICT IT</span><strong id="invalidation-level-value">—</strong></div>
           </div>
 
-          <div class="rr-row"><span>Potential reward / risk</span><strong id="rr-value">—</strong></div>
+          <div class="rr-row"><span>Visible patterns</span><strong id="patterns-value">—</strong></div>
 
           <div class="rationale-box">
-            <h4>Why this scenario?</h4><p id="risk-reason"></p>
+            <h4>How certain is it?</h4><p id="risk-reason"></p>
             <h4>What would invalidate this interpretation?</h4><p id="invalidation-value"></p>
           </div>
 
           <div class="analysis-body" id="analysis-body"></div>
           <div class="result-disclaimer">⚠️ This is an educational image analysis, not investment advice or a signal based on live market data.</div>
+          <div class="guest-cta" id="guest-cta" hidden>
+            <p class="eyebrow">YOUR FREE ANALYSIS</p>
+            <h4>Want to keep going?</h4>
+            <p>Create a free account to get <strong>3 analyses every day</strong>, save reports to a private journal, and open the first 3 lessons. Premium adds 30 analyses a day, all 11 lessons and the lesson tutor.</p>
+            <div class="guest-cta-actions"><a class="button primary" href="/account?next=analyzer">Create a free account</a><a class="text-link" href="/pricing">Compare plans →</a></div>
+          </div>
           <section class="analysis-save-panel" id="analysis-save-panel" aria-labelledby="analysis-save-title" hidden>
             <div><h4 id="analysis-save-title">Would you like to save this analysis?</h4><p id="analysis-save-help">Your chart and report stay in this browser unless you choose to save them to your private journal.</p></div>
             <button class="button secondary" id="save-analysis-button" type="button" hidden>Save to my journal</button>
@@ -312,7 +319,7 @@
   <span>Built for learning, not promises of profit. · <a href="mailto:candletutor@gmail.com">candletutor@gmail.com</a></span>
 </footer>
 
-<script src="/app.min.js?v=seo-20261031" defer></script>
-<script src="/member.min.js?v=seo-20261031" defer></script>
+<script src="/app.min.js?v=20261206d" defer></script>
+<script src="/member.min.js?v=20261206d" defer></script>
 </body>
 </html>

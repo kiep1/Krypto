@@ -26,7 +26,7 @@
         statusBox.textContent = 'Accounts and saved analyses are temporarily unavailable while setup is completed.';
         statusBox.hidden = false;
       } else if (!state.authenticated) {
-        statusBox.textContent = 'Sign in with Google to use your daily analysis allowance and choose which reports to save.';
+        statusBox.textContent = 'You can try one chart analysis a day without an account. Sign in or create a free account for 3 a day and a private journal.';
         statusBox.hidden = false;
       } else {
         const plan = state.user?.premium ? 'Premium' : 'Free';

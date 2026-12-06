@@ -18,7 +18,7 @@
       });
       const payload = await response.json();
       if (response.status === 401) {
-        status.textContent = 'Sign in with Google to ask the lesson tutor.';
+        status.textContent = 'Sign in to ask the lesson tutor.';
         const link = document.createElement('a');
         link.href = '/account';
         link.textContent = ' Sign in';

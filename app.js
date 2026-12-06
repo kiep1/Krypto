@@ -62,30 +62,41 @@
     if (content.hidden === false || errorBox.hidden === false) setView('empty');
     setStatus('READY');
   }
-  function showError(message) {
+  function showError(message, code) {
     $('#error-message').textContent = message || 'Please try again shortly.';
-    setView('error'); setStatus('ERROR', 'error');
+    const cta = $('#error-cta');
+    const needsAccount = code === 'GUEST_LIMIT' || code === 'AUTH_REQUIRED';
+    if (cta) cta.hidden = !needsAccount;
+    $('#retry-button').hidden = needsAccount;
+    const title = document.querySelector('#result-error h4');
+    if (title) title.textContent = needsAccount ? 'Daily free analysis used' : 'Analysis failed';
+    setView('error'); setStatus(needsAccount ? 'LIMIT REACHED' : 'ERROR', 'error');
   }
   fileInput.addEventListener('change', () => setFile(fileInput.files?.[0]));
   ['dragenter','dragover'].forEach(type => dropzone.addEventListener(type, (event) => { event.preventDefault(); dropzone.classList.add('dragover'); }));
   ['dragleave','drop'].forEach(type => dropzone.addEventListener(type, (event) => { event.preventDefault(); dropzone.classList.remove('dragover'); }));
   dropzone.addEventListener('drop', (event) => setFile(event.dataTransfer?.files?.[0]));
 
+  const SCENARIOS = {
+    BULLISH: { css: 'buy', label: 'Bullish reading' },
+    BEARISH: { css: 'sell', label: 'Bearish reading' },
+    NO_CLEAR_EDGE: { css: 'wait', label: 'No clear edge' }
+  };
   function renderResult(data) {
-    const signal = ['BUY','SELL','WAIT'].includes(data.signal) ? data.signal : 'WAIT';
+    const scenario = SCENARIOS[data.scenario] ? data.scenario : 'NO_CLEAR_EDGE';
     const card = $('#signal-card');
-    card.className = `signal-card ${signal.toLowerCase()}`;
-    $('#signal-word').textContent = signal;
+    card.className = `signal-card ${SCENARIOS[scenario].css}`;
+    $('#signal-word').textContent = SCENARIOS[scenario].label;
     $('#score-value').textContent = Number.isFinite(Number(data.score)) ? Math.max(0, Math.min(100, Number(data.score))) : '—';
     $('#signal-rationale').textContent = data.rationale || 'Insufficient rationale provided.';
     const riskLabels = {LOW:'Low',MODERATE:'Moderate',HIGH:'High',UNKNOWN:'Unknown'};
     $('#risk-value').textContent = riskLabels[data.risk] || 'Unknown';
     $('#risk-reason').textContent = data.risk_reason || 'No rationale provided for the risk assessment.';
-    $('#entry-value').textContent = data.entry || 'Cannot be determined';
-    $('#sl-value').textContent = data.stop_loss || 'Cannot be determined';
-    $('#tp1-value').textContent = data.take_profit_1 || 'Cannot be determined';
-    $('#tp2-value').textContent = data.take_profit_2 || 'Cannot be determined';
-    $('#rr-value').textContent = data.reward_risk || 'Cannot be reliably determined';
+    $('#support-value').textContent = data.support || 'Not legible in this image';
+    $('#resistance-value').textContent = data.resistance || 'Not legible in this image';
+    $('#confirmation-value').textContent = data.confirmation || 'Not described';
+    $('#invalidation-level-value').textContent = data.invalidation_level || 'Not described';
+    $('#patterns-value').textContent = data.patterns || 'None clearly visible';
     $('#invalidation-value').textContent = data.invalidation || 'No invalidation conditions provided.';
     $('#analysis-body').innerHTML = renderMarkdown(data.analysis || 'No detailed analysis provided.');
     setView('content'); setStatus('ANALYSIS READY');
@@ -107,8 +118,10 @@
       const response = await fetch('/api/analyze', { method: 'POST', body: data, signal: controller.signal });
       let payload;
       try { payload = await response.json(); } catch { throw new Error('The server returned an invalid response.'); }
-      if (!response.ok) throw new Error(payload.error || `Server error (${response.status}).`);
-      if (payload.usage) {
+      if (!response.ok) throw Object.assign(new Error(payload.error || `Server error (${response.status}).`), { code: payload.code });
+      const guestCta = $('#guest-cta');
+      if (guestCta) guestCta.hidden = !payload.usage?.guest;
+      if (payload.usage && !payload.usage.guest) {
         const memberStatus = $('#membership-status');
         if (memberStatus) {
           memberStatus.textContent = `${payload.usage.remaining} of ${payload.usage.limit} analyses left today. Limit resets at ${payload.usage.resetsAt}.`;
@@ -117,8 +130,8 @@
         window.dispatchEvent(new Event('membership:refresh'));
       }
       // Compatibility fallback if an older server returns only { analysis: "..." }.
-      if (!payload.signal && payload.analysis) {
-        payload = { signal:'WAIT', score:0, risk:'UNKNOWN', risk_reason:'The older API did not return a structured assessment.', entry:'Cannot be reliably determined', stop_loss:'Cannot be reliably determined', take_profit_1:'Cannot be reliably determined', take_profit_2:'Cannot be reliably determined', reward_risk:'Cannot be reliably determined', rationale:'The API analysis is shown below. Update server.js to enable the signal card.', invalidation:'No structured data available.', analysis:payload.analysis };
+      if (!payload.scenario && payload.analysis) {
+        payload = { scenario:'NO_CLEAR_EDGE', score:0, risk:'UNKNOWN', risk_reason:'The server did not return a structured assessment.', rationale:'The detailed explanation is shown below.', invalidation:'No structured data available.', analysis:payload.analysis };
       }
       currentAnalysis = {
         file,
@@ -132,7 +145,7 @@
       renderResult(payload);
       await updateSaveOption();
     } catch (error) {
-      showError(error.name === 'AbortError' ? 'The analysis took too long and was stopped. Try again with a smaller, clearer image.' : error.message || 'Could not connect to the server.');
+      showError(error.name === 'AbortError' ? 'The analysis took too long and was stopped. Try again with a smaller, clearer image.' : error.message || 'Could not connect to the server.', error.code);
     } finally {
       clearTimeout(timeout); analyzeButton.disabled = false;
     }
@@ -152,7 +165,7 @@
       } else if (state.authenticated) {
         saveButton.hidden = false;
       } else {
-        saveHelp.textContent = 'Sign in to save this chart and report to your private journal. Nothing is saved unless you choose to save it.';
+        saveHelp.textContent = 'Create a free account or sign in to save reports to your private journal. This report is not saved.';
         saveSignIn.hidden = false;
       }
     } catch {
@@ -196,6 +209,7 @@
     savePanel?.querySelector('a[href="/journal"]')?.remove();
     if (saveButton) { saveButton.hidden = true; saveButton.disabled = false; }
     if (saveSignIn) saveSignIn.hidden = true;
+    const guestCta = $('#guest-cta'); if (guestCta) guestCta.hidden = true;
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     previewUrl = null; preview.removeAttribute('src'); preview.hidden = true;
     fileName.textContent = 'No file selected'; setView('empty'); setStatus('READY');

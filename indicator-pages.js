@@ -2,7 +2,7 @@
 
 const calc = require('./indicators-calc');
 const { INDICATORS, INDICATOR_BY_SLUG, EXTERNAL } = require('./indicators-data');
-const { SITE_ORIGIN, escapeHtml, breadcrumbSchema, breadcrumbs, renderPage } = require('./site-layout');
+const { SITE_ORIGIN, escapeHtml, breadcrumbSchema, breadcrumbs, renderPage, analyzerCta } = require('./site-layout');
 
 const PUBLISHED = '2026-12-06';
 const META_LINE = 'AI-assisted educational content · Charts calculated from sample data with the formulas shown · Not reviewed by an investment adviser · Updated December 6, 2026';
@@ -254,6 +254,7 @@ function indicatorPage(ind) {
         <ul>${ind.read.map((s) => `<li>${s}</li>`).join('')}</ul>
         <h2 id="watch">What traders watch</h2>
         <ul>${ind.watch.map((s) => `<li>${s}</li>`).join('')}</ul>
+        ${analyzerCta(`Have ${ind.name} on your chart?`, `Upload a screenshot with ${ind.name} visible and get an educational explanation of what the chart and the indicator show — and what they cannot tell you.`)}
         <h2 id="limits">Limitations</h2>
         <p>${escapeHtml(ind.limits)}</p>
         <h2 id="settings">Settings</h2>
@@ -316,6 +317,7 @@ function hubPage() {
     <div class="prose pattern-hub">
       <p>Every indicator is a calculation on past prices or volume. That makes indicators useful for <em>describing</em> a market — how strong the trend is, how volatile it is, where price sits in its recent range — but none of them predicts the next move. The clearest way to use them is to know which question each one answers.</p>
       ${groups.map(([title, keys]) => `<h2 id="${title.toLowerCase().replace(/\s+/g, '-')}">${title} indicators</h2><div class="indicator-grid">${keys.map(card).join('')}</div>`).join('')}
+      ${analyzerCta('Want a second opinion on your chart?', 'Upload a screenshot with your indicators visible. The analyzer describes the structure, the indicator readings it can see and their limits.')}
       <h2 id="choose">Which indicators should you use?</h2>
       <p>Pick indicators that answer different questions rather than several that answer the same one. RSI, MACD and the stochastic are all momentum tools built from closing prices; using all three mostly repeats the same information. A common, simple combination is one trend tool (a moving average or ADX), one momentum tool (RSI or MACD) and one volatility tool (ATR) for stop distance.</p>
       <h2 id="limits">What indicators cannot do</h2>

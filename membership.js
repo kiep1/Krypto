@@ -20,6 +20,10 @@ const FREE_ANALYSES_PER_DAY = 3;
 const PREMIUM_ANALYSES_PER_DAY = 30;
 const FREE_TUTOR_QUESTIONS_PER_DAY = 5;
 const PREMIUM_TUTOR_QUESTIONS_PER_DAY = 50;
+// Visitors without an account get one analysis per day per network address, with a site-wide daily cap
+// so that abuse cannot run up the AI bill.
+const GUEST_ANALYSES_PER_DAY = 1;
+const GUEST_DAILY_CAP = Math.max(0, Number(process.env.GUEST_DAILY_CAP || 100));
 const scryptAsync = promisify(crypto.scrypt);
 const PASSWORD_HASH_BYTES = 64;
 const journalUpload = multer({
@@ -216,6 +220,19 @@ async function initializeDatabase() {
     );
     ALTER TABLE account_email_tokens ADD COLUMN IF NOT EXISTS checkout_after_verify BOOLEAN NOT NULL DEFAULT FALSE;
     CREATE INDEX IF NOT EXISTS account_email_tokens_user_idx ON account_email_tokens (user_id, purpose);
+    CREATE TABLE IF NOT EXISTS guest_analysis_usage (
+      visitor_hash TEXT NOT NULL,
+      usage_date DATE NOT NULL,
+      used INTEGER NOT NULL DEFAULT 0 CHECK (used >= 0),
+      PRIMARY KEY (visitor_hash, usage_date)
+    );
+    CREATE TABLE IF NOT EXISTS funnel_daily (
+      event_date DATE NOT NULL,
+      name TEXT NOT NULL,
+      count INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (event_date, name)
+    );
+    DELETE FROM guest_analysis_usage WHERE usage_date < CURRENT_DATE - 7;
   `);
   databaseReady = true;
 
@@ -303,7 +320,8 @@ function configureAuthentication(app) {
           ON CONFLICT (google_subject) DO UPDATE
             SET email = EXCLUDED.email, display_name = EXCLUDED.display_name,
               email_verified_at = COALESCE(users.email_verified_at, NOW()), updated_at = NOW()
-          RETURNING *`, [profile.id, email, profile.displayName || email]);
+          RETURNING *, (xmax = 0) AS inserted`, [profile.id, email, profile.displayName || email]);
+        if (rows[0]?.inserted) trackEvent('signup_google');
         done(null, rows[0]);
       } catch (error) { done(error); }
     }));
@@ -353,13 +371,54 @@ async function releaseUsage(table, userId) {
 }
 
 async function reserveAnalysis(req) {
-  if (!isEnabled()) return null;
+  if (!isEnabled()) throw httpError(503, 'Chart analysis is temporarily unavailable. Please try again shortly.', 'FEATURES_UNAVAILABLE');
   const user = requireAuth(req);
   const premium = premiumEnabled(user);
   const limit = premium ? PREMIUM_ANALYSES_PER_DAY : FREE_ANALYSES_PER_DAY;
   const used = await reserveUsage('analysis_usage', user.id, limit);
   return { userId: user.id, limit, used, premium };
 }
+// Funnel counters: one row per day and event, no personal data.
+async function trackEvent(name) {
+  if (!pool || !databaseReady) return;
+  try {
+    await pool.query(`INSERT INTO funnel_daily (event_date, name, count) VALUES ($1, $2, 1)
+      ON CONFLICT (event_date, name) DO UPDATE SET count = funnel_daily.count + 1`, [utcDate(), name]);
+  } catch (error) { console.error('Could not record funnel event:', error.message); }
+}
+
+// The network address is only used as a salted hash, kept for at most a week, to enforce the daily guest limit.
+function visitorHash(req) {
+  const address = String(req.get('cf-connecting-ip') || req.get('true-client-ip') || req.ip || '').trim();
+  return crypto.createHmac('sha256', process.env.SESSION_SECRET || 'candletutor').update(`${utcDate()}|${address}`).digest('hex');
+}
+
+async function reserveGuestAnalysis(req) {
+  if (!isEnabled()) throw httpError(503, 'Chart analysis is temporarily unavailable. Please try again shortly.', 'FEATURES_UNAVAILABLE');
+  const day = utcDate();
+  const total = await pool.query(`SELECT COALESCE(SUM(used), 0)::int AS used FROM guest_analysis_usage WHERE usage_date = $1`, [day]);
+  if (total.rows[0].used >= GUEST_DAILY_CAP) {
+    trackEvent('guest_cap_reached');
+    throw httpError(429, 'Free guest analyses are used up for today. Create a free account to keep analyzing — it includes 3 analyses a day.', 'GUEST_LIMIT');
+  }
+  const key = visitorHash(req);
+  const { rows } = await pool.query(`
+    INSERT INTO guest_analysis_usage (visitor_hash, usage_date, used) VALUES ($1, $2, 1)
+    ON CONFLICT (visitor_hash, usage_date) DO UPDATE SET used = guest_analysis_usage.used + 1
+      WHERE guest_analysis_usage.used < $3
+    RETURNING used`, [key, day, GUEST_ANALYSES_PER_DAY]);
+  if (!rows.length) {
+    trackEvent('guest_limit_hit');
+    throw httpError(429, 'You have used your free analysis for today. Create a free account to get 3 analyses a day and a private journal.', 'GUEST_LIMIT');
+  }
+  return { guestKey: key, used: Number(rows[0].used), limit: GUEST_ANALYSES_PER_DAY, guest: true };
+}
+
+async function releaseGuestAnalysis(reservation) {
+  try { await pool.query(`UPDATE guest_analysis_usage SET used = GREATEST(used - 1, 0) WHERE visitor_hash = $1 AND usage_date = $2`, [reservation.guestKey, utcDate()]); }
+  catch (error) { console.error('Could not release guest reservation:', error.message); }
+}
+
 async function saveAnalysis(userId, file, fields, result) {
   if (!userId || !file) return null;
   const { rows } = await pool.query(`
@@ -404,6 +463,7 @@ async function webhookHandler(req, res) {
               subscription_status = $4, subscription_ends_at = $5, trial_ends_at = $6, updated_at = NOW()
             WHERE id = $1`, [tokenResult.rows[0].user_id, checkout.customer, subscription.id, subscription.status, periodEnd, trialEnd]);
           await pool.query('UPDATE checkout_tokens SET used_at = NOW() WHERE token = $1', [checkout.client_reference_id]);
+          trackEvent('subscription_started');
         }
       }
     } else if (event.type === 'customer.subscription.updated' || event.type === 'customer.subscription.deleted') {
@@ -454,6 +514,7 @@ function registerRoutes(app) {
       const { rows } = await client.query(`
         INSERT INTO users (google_subject, email, display_name, password_hash, newsletter_opt_in, newsletter_opt_in_at)
         VALUES (NULL, $1, $2, $3, $4, CASE WHEN $4 THEN NOW() ELSE NULL END) RETURNING *`, [email, email.split('@')[0].slice(0, 80), passwordHash, newsletterOptIn]);
+      trackEvent('signup_email');
       const checkoutAfterVerify = req.body?.next === 'checkout';
       await client.query(`INSERT INTO account_email_tokens (token_hash, user_id, purpose, checkout_after_verify, expires_at)
         VALUES ($1, $2, 'verify', $3, NOW() + INTERVAL '24 hours')`, [hash, rows[0].id, checkoutAfterVerify]);
@@ -613,6 +674,22 @@ function registerRoutes(app) {
     } catch (error) { res.status(error.status || 500).json({ error: error.status ? error.message : 'Could not save your newsletter preference.' }); }
   });
 
+  // Funnel numbers for the site owner. Set ADMIN_EMAILS (comma-separated) in the hosting environment.
+  app.get('/api/admin/stats', async (req, res) => {
+    try {
+      const user = requireAuth(req);
+      const admins = String(process.env.ADMIN_EMAILS || '').split(',').map((v) => v.trim().toLowerCase()).filter(Boolean);
+      if (!admins.includes(String(user.email).toLowerCase())) return res.status(403).json({ error: 'Not allowed.' });
+      const days = Math.min(90, Math.max(1, Number(req.query.days) || 30));
+      const { rows } = await pool.query(`SELECT event_date::text AS date, name, count FROM funnel_daily WHERE event_date >= CURRENT_DATE - $1::int ORDER BY event_date DESC, name`, [days]);
+      const totals = {};
+      rows.forEach((row) => { totals[row.name] = (totals[row.name] || 0) + row.count; });
+      const users = await pool.query(`SELECT COUNT(*)::int AS total, COUNT(*) FILTER (WHERE subscription_status IN ('active','trialing'))::int AS premium FROM users`);
+      res.set('Cache-Control', 'private, no-store');
+      res.json({ days, totals, users: users.rows[0], daily: rows });
+    } catch (error) { res.status(error.status || 500).json({ error: error.status ? error.message : 'Could not load stats.' }); }
+  });
+
   app.get('/api/me', async (req, res) => {
     if (!isEnabled()) return res.json({ enabled: false, authenticated: false, paymentsEnabled: false, googleEnabled: googleAuthReady });
     if (!req.user) return res.json({ enabled: true, authenticated: false, paymentsEnabled: hasPayments(), googleEnabled: googleAuthReady, emailRegistrationEnabled: emailDeliveryReady() });
@@ -712,7 +789,7 @@ function registerRoutes(app) {
       let result;
       try { result = JSON.parse(req.body.result || ''); }
       catch { return res.status(400).json({ error: 'The analysis report could not be read. Please run the analysis again.' }); }
-      if (!result || typeof result !== 'object' || !['BUY', 'SELL', 'WAIT'].includes(result.signal) || typeof result.analysis !== 'string') {
+      if (!result || typeof result !== 'object' || !(['BULLISH', 'BEARISH', 'NO_CLEAR_EDGE'].includes(result.scenario) || ['BUY', 'SELL', 'WAIT'].includes(result.signal)) || typeof result.analysis !== 'string') {
         return res.status(400).json({ error: 'The analysis report is incomplete. Please run the analysis again.' });
       }
       const fields = {
@@ -754,6 +831,7 @@ function registerRoutes(app) {
       const url = new URL(process.env.STRIPE_PAYMENT_LINK_URL);
       url.searchParams.set('client_reference_id', token);
       url.searchParams.set('locale', 'en');
+      trackEvent('checkout_started');
       res.json({ url: url.toString() });
     } catch (error) { res.status(error.status || 500).json({ error: error.status ? error.message : 'Could not start Premium checkout.' }); }
   });
@@ -798,8 +876,13 @@ module.exports = {
   hasPayments,
   assertSameOrigin,
   reserveAnalysis,
+  reserveGuestAnalysis,
+  trackEvent,
   saveAnalysis,
-  releaseAnalysis: (reservation) => reservation ? releaseUsage('analysis_usage', reservation.userId) : Promise.resolve(),
+  releaseAnalysis: (reservation) => {
+    if (!reservation) return Promise.resolve();
+    return reservation.guest ? releaseGuestAnalysis(reservation) : releaseUsage('analysis_usage', reservation.userId);
+  },
   premiumEnabled,
   getPrivateLesson: (slug) => privateLessons?.get(slug) || null,
   isDatabaseReady: () => databaseReady

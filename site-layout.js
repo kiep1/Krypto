@@ -4,7 +4,7 @@
 const SITE_ORIGIN = 'https://www.candletutor.com';
 const CONTACT_EMAIL = 'candletutor@gmail.com';
 const OPERATOR_NAME = 'Hubert Kopczynski';
-const ASSET_VERSION = '20261206c';
+const ASSET_VERSION = '20261206d';
 
 const BRAND_SVG = '<svg viewBox="0 0 40 40" focusable="false"><path d="M20 7v26" stroke="#70f0c0" stroke-width="2" stroke-linecap="round"/><rect x="14" y="14" width="12" height="13" rx="2" fill="#70f0c0"/><path d="M16 18h8" stroke="#101626" stroke-width="1.5" stroke-linecap="round"/><path d="M20 5v2M20 33v2" stroke="#a99bff" stroke-width="2" stroke-linecap="round"/></svg>';
 
@@ -99,10 +99,15 @@ ${header()}
 ${page.body}
 </main>
 ${footer()}
-<script src="/member.min.js?v=seo-20261031" defer></script>
+<script src="/member.min.js?v=20261206d" defer></script>
 ${(page.scripts || []).map((src) => `<script src="${src}" defer></script>`).join('\n')}
 </body>
 </html>`;
 }
 
-module.exports = { SITE_ORIGIN, CONTACT_EMAIL, OPERATOR_NAME, ASSET_VERSION, escapeHtml, jsonLd, breadcrumbSchema, breadcrumbs, header, footer, renderPage };
+// Call to action that sends readers from learning pages to the analyzer (one free analysis without an account).
+function analyzerCta(heading, text) {
+  return `<aside class="analyzer-cta no-print" aria-label="Try the chart analyzer"><div><p class="eyebrow">TRY IT ON YOUR CHART</p><h2>${escapeHtml(heading)}</h2><p>${escapeHtml(text)}</p></div><div class="analyzer-cta-actions"><a class="button primary" href="/#analyzer">Analyze my chart — free</a><small>1 free analysis a day, no account needed</small></div></aside>`;
+}
+
+module.exports = { analyzerCta, SITE_ORIGIN, CONTACT_EMAIL, OPERATOR_NAME, ASSET_VERSION, escapeHtml, jsonLd, breadcrumbSchema, breadcrumbs, header, footer, renderPage };
