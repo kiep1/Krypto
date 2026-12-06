@@ -134,6 +134,7 @@ app.get('/lessons-page.min.js', (_req, res) => res.sendFile(path.join(__dirname,
 app.get('/lesson-page.min.js', (_req, res) => res.sendFile(path.join(__dirname, 'lesson-page.min.js'), { maxAge: '1y', immutable: true }));
 app.get('/account.min.js', (_req, res) => res.sendFile(path.join(__dirname, 'account.min.js'), { maxAge: '1y', immutable: true }));
 app.get('/journal.min.js', (_req, res) => res.sendFile(path.join(__dirname, 'journal.min.js'), { maxAge: '1y', immutable: true }));
+app.get('/consent.min.js', (_req, res) => res.sendFile(path.join(__dirname, 'consent.min.js'), { maxAge: '1y', immutable: true }));
 app.get('/patterns-tools.min.js', (_req, res) => res.sendFile(path.join(__dirname, 'patterns-tools.min.js'), { maxAge: '1y', immutable: true }));
 app.get('/favicon.svg', (_req, res) => res.sendFile(path.join(__dirname, 'favicon.svg'), { maxAge: '7d' }));
 app.get('/favicon.png', (_req, res) => res.sendFile(path.join(__dirname, 'favicon.png'), { maxAge: '1y', immutable: true }));

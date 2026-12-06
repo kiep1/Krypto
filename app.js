@@ -67,6 +67,7 @@
     const cta = $('#error-cta');
     const needsAccount = code === 'GUEST_LIMIT' || code === 'AUTH_REQUIRED';
     if (cta) cta.hidden = !needsAccount;
+    if (needsAccount) window.ctTrack?.('analysis_limit_reached', { code: code || '' });
     $('#retry-button').hidden = needsAccount;
     const title = document.querySelector('#result-error h4');
     if (title) title.textContent = needsAccount ? 'Daily free analysis used' : 'Analysis failed';
@@ -143,6 +144,7 @@
         result: Object.fromEntries(Object.entries(payload).filter(([key]) => key !== 'usage'))
       };
       renderResult(payload);
+      window.ctTrack?.('chart_analysis', { guest: Boolean(payload.usage?.guest), scenario: payload.scenario || '' });
       await updateSaveOption();
     } catch (error) {
       showError(error.name === 'AbortError' ? 'The analysis took too long and was stopped. Try again with a smaller, clearer image.' : error.message || 'Could not connect to the server.', error.code);

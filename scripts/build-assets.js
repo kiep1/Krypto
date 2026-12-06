@@ -12,7 +12,8 @@ const javascriptFiles = [
   'lesson-page.js',
   'account.js',
   'journal.js',
-  'patterns-tools.js'
+  'patterns-tools.js',
+  'consent.js'
 ];
 
 async function minifyFile(file, loader) {

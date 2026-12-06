@@ -17,7 +17,7 @@
     return payload;
   }
   async function openCheckout() {
-    try { const payload = await post('/api/billing/checkout-link'); window.location.assign(payload.url); }
+    try { const payload = await post('/api/billing/checkout-link'); window.ctTrack?.('begin_checkout', { currency: 'USD', value: 9.99 }); window.location.assign(payload.url); }
     catch (error) { setMessage(error.message); }
   }
   async function openPortal() {
@@ -94,6 +94,7 @@
           }
           if (mode === 'register') {
             const result = await post('/api/auth/local/register', 'POST', { email: emailValue, password, newsletterOptIn, next: checkoutRequested ? 'checkout' : '' });
+            window.ctTrack?.('sign_up', { method: 'email' });
             verificationMessage = result.emailSent === false
               ? `Your account was created, but the verification email was not sent. ${result.message} You can retry below after email delivery is fixed.`
               : `Account created. We sent a verification link to ${emailValue}. Check your inbox and spam folder. The link expires in 24 hours.`;

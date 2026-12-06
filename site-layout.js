@@ -4,7 +4,7 @@
 const SITE_ORIGIN = 'https://www.candletutor.com';
 const CONTACT_EMAIL = 'candletutor@gmail.com';
 const OPERATOR_NAME = 'Hubert Kopczynski';
-const ASSET_VERSION = '20261206d';
+const ASSET_VERSION = '20261206e';
 
 const BRAND_SVG = '<svg viewBox="0 0 40 40" focusable="false"><path d="M20 7v26" stroke="#70f0c0" stroke-width="2" stroke-linecap="round"/><rect x="14" y="14" width="12" height="13" rx="2" fill="#70f0c0"/><path d="M16 18h8" stroke="#101626" stroke-width="1.5" stroke-linecap="round"/><path d="M20 5v2M20 33v2" stroke="#a99bff" stroke-width="2" stroke-linecap="round"/></svg>';
 
@@ -50,7 +50,7 @@ function footer() {
   return `<footer class="footer site-footer">
   <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">${BRAND_SVG}</span><span>CandleTutor</span></a>
   <nav class="footer-links" aria-label="Footer navigation">
-    <a href="/about">About</a><a href="/how-it-works">How it works</a><a href="/learn">Learning guides</a><a href="/patterns">Candlestick patterns</a><a href="/indicators">Indicators</a><a href="/lessons">Trading lessons</a><a href="/faq">FAQ</a><a href="/pricing">Pricing</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/contact">Contact</a>
+    <a href="/about">About</a><a href="/how-it-works">How it works</a><a href="/learn">Learning guides</a><a href="/patterns">Candlestick patterns</a><a href="/indicators">Indicators</a><a href="/lessons">Trading lessons</a><a href="/faq">FAQ</a><a href="/pricing">Pricing</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/contact">Contact</a><a href="#" data-cookie-settings>Cookie settings</a>
   </nav>
   <span>Built for learning, not promises of profit. · <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></span>
 </footer>`;
@@ -99,7 +99,8 @@ ${header()}
 ${page.body}
 </main>
 ${footer()}
-<script src="/member.min.js?v=20261206d" defer></script>
+<script src="/member.min.js?v=20261206e" defer></script>
+<script src="/consent.min.js?v=20261206e" defer></script>
 ${(page.scripts || []).map((src) => `<script src="${src}" defer></script>`).join('\n')}
 </body>
 </html>`;
@@ -107,7 +108,7 @@ ${(page.scripts || []).map((src) => `<script src="${src}" defer></script>`).join
 
 // Call to action that sends readers from learning pages to the analyzer (one free analysis without an account).
 function analyzerCta(heading, text) {
-  return `<aside class="analyzer-cta no-print" aria-label="Try the chart analyzer"><div><p class="eyebrow">TRY IT ON YOUR CHART</p><h2>${escapeHtml(heading)}</h2><p>${escapeHtml(text)}</p></div><div class="analyzer-cta-actions"><a class="button primary" href="/#analyzer">Analyze my chart — free</a><small>1 free analysis a day, no account needed</small></div></aside>`;
+  return `<aside class="analyzer-cta no-print" aria-label="Try the chart analyzer"><div><p class="eyebrow">TRY IT ON YOUR CHART</p><h2>${escapeHtml(heading)}</h2><p>${escapeHtml(text)}</p></div><div class="analyzer-cta-actions"><a class="button primary" href="/#analyzer" data-track="seo_cta_analyzer">Analyze my chart — free</a><small>1 free analysis a day, no account needed</small></div></aside>`;
 }
 
 module.exports = { analyzerCta, SITE_ORIGIN, CONTACT_EMAIL, OPERATOR_NAME, ASSET_VERSION, escapeHtml, jsonLd, breadcrumbSchema, breadcrumbs, header, footer, renderPage };

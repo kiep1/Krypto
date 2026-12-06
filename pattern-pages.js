@@ -311,7 +311,7 @@ function cheatSheetPage() {
       { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: 'Candlestick patterns cheat sheet', inLanguage: 'en', isPartOf: { '@id': `${SITE_ORIGIN}/#website` }, breadcrumb: { '@id': `${url}#breadcrumb` } },
       breadcrumbSchema(url, crumbs)
     ],
-    scripts: ['/patterns-tools.min.js?v=20261206d'],
+    scripts: ['/patterns-tools.min.js?v=20261206e'],
     body
   });
 }
@@ -352,7 +352,7 @@ function quizPage() {
       { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: 'Candlestick pattern quiz', inLanguage: 'en', isPartOf: { '@id': `${SITE_ORIGIN}/#website` }, breadcrumb: { '@id': `${url}#breadcrumb` } },
       breadcrumbSchema(url, crumbs)
     ],
-    scripts: ['/patterns-tools.min.js?v=20261206d'],
+    scripts: ['/patterns-tools.min.js?v=20261206e'],
     body
   });
 }
