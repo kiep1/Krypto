@@ -70,6 +70,9 @@ const pageRoutes = new Map([
   ['/learn/how-to-read-candlestick-charts', 'guides/how-to-read-candlestick-charts.html'],
   ['/learn/moving-averages', 'guides/moving-averages.html'],
   ['/learn/rsi-indicator', 'guides/rsi-indicator.html'],
+  ['/learn/rsi-divergence-explained', 'rsi-divergence-explained.html'],
+  ['/learn/paper-trading-for-beginners', 'paper-trading-for-beginners.html'],
+  ['/learn/trading-journal-template', 'trading-journal-template.html'],
   ['/learn/position-size-calculator', 'guides/position-size-calculator.html'],
   ['/faq', 'faq.html'],
   ['/pricing', 'pricing.html'],
@@ -300,3 +303,4 @@ if (process.env.KEEP_ALIVE === '1') {
   const keepAliveUrl = `${process.env.APP_ORIGIN || SITE_ORIGIN}/api/health`;
   setInterval(() => { fetch(keepAliveUrl).catch(() => {}); }, 10 * 60 * 1000).unref();
 }
+
