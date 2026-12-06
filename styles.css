@@ -2286,3 +2286,20 @@ textarea {
   .print-only { display: block; color: #333; }
   .page-main { padding-top: 0 !important; }
 }
+
+/* ---------- Indicator library ---------- */
+.indicator-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; margin: 16px 0 34px; }
+.prose .indicator-card, .indicator-card { display: flex; flex-direction: column; gap: 7px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: linear-gradient(145deg, rgba(20,28,46,.9), rgba(16,22,38,.9)); color: var(--text); text-decoration: none; transition: border-color .2s, transform .2s; }
+.indicator-card:hover { border-color: rgba(112,240,192,.55); transform: translateY(-2px); }
+.indicator-card img { width: 100%; height: auto; border-radius: 10px; background: #0d1322; }
+.indicator-card span { color: var(--mint); font-size: 10px; font-weight: 700; letter-spacing: .12em; }
+.indicator-card strong { font: 700 18px/1.3 var(--display); color: var(--text); }
+.indicator-card small { color: var(--muted); font-size: 13px; line-height: 1.5; }
+.indicator-ph { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; aspect-ratio: 760 / 446; border: 1px dashed #303b55; border-radius: 10px; background: #0d1322; color: #4d5a76; font: 700 22px var(--display); text-align: center; padding: 10px; }
+.indicator-ph em { color: var(--mint); font: 600 12px var(--font); font-style: normal; }
+.indicator-figure img { width: 100%; }
+.prose .card-grid a { text-decoration: none; }
+.pattern-figure.indicator-figure img[src$=".svg"] { width: 100%; }
+/* Keep the decorative hero glow from widening the page on small screens. */
+@media (max-width: 680px) { .visual-glow { inset: 5% 0 8% 8%; } }
+html, body { overflow-x: clip; }

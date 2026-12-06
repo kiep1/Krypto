@@ -18,6 +18,7 @@
 - [Candlestick pattern library](https://www.candletutor.com/patterns): 19 candlestick patterns with diagrams, chart examples, rules, confirmation and invalidation.
 - [Candlestick patterns cheat sheet](https://www.candletutor.com/patterns/cheat-sheet): Printable one-page summary of every pattern.
 - [Candlestick pattern quiz](https://www.candletutor.com/patterns/quiz): Identify patterns from diagrams.
+- [Technical indicators explained](https://www.candletutor.com/indicators): MACD, Bollinger Bands, stochastic oscillator, ATR, ADX, VWAP, OBV and Fibonacci retracement, each with its formula, a calculated chart and a worked example.
 - [Risk/reward ratio calculator](https://www.candletutor.com/learn/risk-reward-calculator): Reward-to-risk ratio, break-even win rate and position size.
 - [Moving averages explained](https://www.candletutor.com/learn/moving-averages): How SMA and EMA are calculated, common periods, crossovers, lag and whipsaws.
 - [RSI indicator explained](https://www.candletutor.com/learn/rsi-indicator): The formula, the 70 and 30 levels, divergence and why overbought is not a sell signal.

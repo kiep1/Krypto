@@ -9,6 +9,7 @@ const { LESSON_BY_SLUG } = require('./lessons');
 const membership = require('./membership');
 const { registerPatternRoutes, patternOfTheDaySection } = require('./pattern-pages');
 const { registerToolRoutes } = require('./tool-pages');
+const { registerIndicatorRoutes } = require('./indicator-pages');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -108,6 +109,7 @@ app.get('/', (_req, res) => {
 });
 registerPatternRoutes(app);
 registerToolRoutes(app);
+registerIndicatorRoutes(app);
 app.get([...pageRoutes.keys()], (req, res, next) => {
   const route = req.path.replace(/\/+$/, '') || '/';
   const file = pageRoutes.get(route);
