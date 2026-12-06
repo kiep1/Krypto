@@ -2303,3 +2303,6 @@ textarea {
 /* Keep the decorative hero glow from widening the page on small screens. */
 @media (max-width: 680px) { .visual-glow { inset: 5% 0 8% 8%; } }
 html, body { overflow-x: clip; }
+
+.contact-box small { color: var(--muted); font-size: 13px; }
+.contact-box small a { color: var(--mint); }
