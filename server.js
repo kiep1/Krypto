@@ -7,6 +7,8 @@ const path = require('path');
 const fs = require('node:fs');
 const { LESSON_BY_SLUG } = require('./lessons');
 const membership = require('./membership');
+const { registerPatternRoutes, patternOfTheDaySection } = require('./pattern-pages');
+const { registerToolRoutes } = require('./tool-pages');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -26,8 +28,11 @@ app.use((req, res, next) => {
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   next();
 });
+// Send the bare domain and the onrender.com service address to the canonical www host, so search engines
+// see one copy of every page. /api/health stays reachable on any host for Render's health checks.
 app.use((req, res, next) => {
-  if ((req.headers.host || '').toLowerCase() === 'candletutor.com') {
+  const host = (req.headers.host || '').toLowerCase().split(':')[0];
+  if ((host === 'candletutor.com' || host.endsWith('.onrender.com')) && req.path !== '/api/health') {
     return res.redirect(301, SITE_ORIGIN + req.originalUrl);
   }
   next();
@@ -62,21 +67,20 @@ const pageRoutes = new Map([
   ['/account', 'account.html'],
   ['/journal', 'journal.html'],
   ['/privacy', 'privacy.html'],
-  ['/learn/technical-analysis', 'guides/technical-analysis.html'],
-  ['/learn/risk-management', 'guides/risk-management.html'],
-  ['/learn/support-and-resistance', 'guides/support-and-resistance.html'],
-  ['/learn/chart-patterns', 'guides/chart-patterns.html'],
-  ['/learn/candlestick-patterns', 'guides/candlestick-patterns.html'],
-  ['/learn/how-to-read-candlestick-charts', 'guides/how-to-read-candlestick-charts.html'],
-  ['/learn/moving-averages', 'guides/moving-averages.html'],
-  ['/learn/rsi-indicator', 'guides/rsi-indicator.html'],
+  ['/learn/technical-analysis', 'technical-analysis.html'],
+  ['/learn/risk-management', 'risk-management.html'],
+  ['/learn/support-and-resistance', 'support-and-resistance.html'],
+  ['/learn/chart-patterns', 'chart-patterns.html'],
+  ['/learn/how-to-read-candlestick-charts', 'how-to-read-candlestick-charts.html'],
+  ['/learn/moving-averages', 'moving-averages.html'],
+  ['/learn/rsi-indicator', 'rsi-indicator.html'],
   ['/learn/rsi-divergence-explained', 'rsi-divergence-explained.html'],
   ['/learn/paper-trading-for-beginners', 'paper-trading-for-beginners.html'],
   ['/learn/trading-journal-template', 'trading-journal-template.html'],
   ['/learn/ai-chart-analysis', 'ai-chart-analysis-guide.html'],
   ['/learn/order-types-explained', 'order-types-explained.html'],
   ['/learn/crypto-custody-risks', 'crypto-custody-risks.html'],
-  ['/learn/position-size-calculator', 'guides/position-size-calculator.html'],
+  ['/learn/position-size-calculator', 'position-size-calculator.html'],
   ['/faq', 'faq.html'],
   ['/pricing', 'pricing.html'],
   ['/premium', 'premium.html']
@@ -88,12 +92,22 @@ app.use((req, res, next) => {
   }
   next();
 });
-// Guide pages are found in guides/ or, if they were uploaded flat, in the project root.
+// Page files live in the project root.
 function resolvePageFile(file) {
   const candidates = [path.join(__dirname, path.basename(file)), path.join(__dirname, file)];
   return candidates.find((candidate) => fs.existsSync(candidate));
 }
 app.get('/index.html', (_req, res) => res.redirect(301, '/'));
+// The candlestick overview now lives in the pattern library.
+app.get(['/learn/candlestick-patterns', '/learn/candlestick-patterns/'], (_req, res) => res.redirect(301, '/patterns'));
+// Homepage: inject today's "pattern of the day" into the static template.
+const HOME_TEMPLATE = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+app.get('/', (_req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+  res.type('html').send(HOME_TEMPLATE.replace('<!--PATTERN_OF_THE_DAY-->', patternOfTheDaySection(new Date())));
+});
+registerPatternRoutes(app);
+registerToolRoutes(app);
 app.get([...pageRoutes.keys()], (req, res, next) => {
   const route = req.path.replace(/\/+$/, '') || '/';
   const file = pageRoutes.get(route);
@@ -118,6 +132,7 @@ app.get('/lessons-page.min.js', (_req, res) => res.sendFile(path.join(__dirname,
 app.get('/lesson-page.min.js', (_req, res) => res.sendFile(path.join(__dirname, 'lesson-page.min.js'), { maxAge: '1y', immutable: true }));
 app.get('/account.min.js', (_req, res) => res.sendFile(path.join(__dirname, 'account.min.js'), { maxAge: '1y', immutable: true }));
 app.get('/journal.min.js', (_req, res) => res.sendFile(path.join(__dirname, 'journal.min.js'), { maxAge: '1y', immutable: true }));
+app.get('/patterns-tools.min.js', (_req, res) => res.sendFile(path.join(__dirname, 'patterns-tools.min.js'), { maxAge: '1y', immutable: true }));
 app.get('/favicon.svg', (_req, res) => res.sendFile(path.join(__dirname, 'favicon.svg'), { maxAge: '7d' }));
 app.get('/favicon.png', (_req, res) => res.sendFile(path.join(__dirname, 'favicon.png'), { maxAge: '1y', immutable: true }));
 

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>https://www.candletutor.com/</loc><lastmod>2026-12-05</lastmod></url>
-<url><loc>https://www.candletutor.com/about</loc><lastmod>2026-12-05</lastmod></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+<url><loc>https://www.candletutor.com/</loc><lastmod>2026-12-06</lastmod></url>
+<url><loc>https://www.candletutor.com/about</loc><lastmod>2026-12-06</lastmod></url>
 <url><loc>https://www.candletutor.com/how-it-works</loc><lastmod>2026-12-05</lastmod></url>
 <url><loc>https://www.candletutor.com/learn</loc><lastmod>2026-12-06</lastmod></url>
 <url><loc>https://www.candletutor.com/lessons</loc><lastmod>2026-12-06</lastmod></url>
@@ -18,7 +18,6 @@
 <url><loc>https://www.candletutor.com/lessons/trading-psychology</loc><lastmod>2026-12-05</lastmod></url>
 <url><loc>https://www.candletutor.com/learn/technical-analysis</loc><lastmod>2026-12-05</lastmod></url>
 <url><loc>https://www.candletutor.com/learn/how-to-read-candlestick-charts</loc><lastmod>2026-12-06</lastmod></url>
-<url><loc>https://www.candletutor.com/learn/candlestick-patterns</loc><lastmod>2026-12-05</lastmod></url>
 <url><loc>https://www.candletutor.com/learn/support-and-resistance</loc><lastmod>2026-12-05</lastmod></url>
 <url><loc>https://www.candletutor.com/learn/chart-patterns</loc><lastmod>2026-12-05</lastmod></url>
 <url><loc>https://www.candletutor.com/learn/moving-averages</loc><lastmod>2026-12-05</lastmod></url>
@@ -31,9 +30,32 @@
 <url><loc>https://www.candletutor.com/faq</loc><lastmod>2026-12-05</lastmod></url>
 <url><loc>https://www.candletutor.com/pricing</loc><lastmod>2026-12-06</lastmod></url>
 <url><loc>https://www.candletutor.com/premium</loc><lastmod>2026-12-05</lastmod></url>
-<url><loc>https://www.candletutor.com/privacy</loc><lastmod>2026-12-05</lastmod></url>
+<url><loc>https://www.candletutor.com/privacy</loc><lastmod>2026-12-06</lastmod></url>
 <url><loc>https://www.candletutor.com/learn/ai-chart-analysis</loc><lastmod>2026-12-06</lastmod></url>
 <url><loc>https://www.candletutor.com/learn/crypto-custody-risks</loc><lastmod>2026-12-06</lastmod></url>
 <url><loc>https://www.candletutor.com/learn/order-types-explained</loc><lastmod>2026-12-06</lastmod></url>
+<url><loc>https://www.candletutor.com/patterns</loc><lastmod>2026-12-06</lastmod></url>
+<url><loc>https://www.candletutor.com/patterns/cheat-sheet</loc><lastmod>2026-12-06</lastmod></url>
+<url><loc>https://www.candletutor.com/patterns/quiz</loc><lastmod>2026-12-06</lastmod></url>
+<url><loc>https://www.candletutor.com/patterns/doji</loc><lastmod>2026-12-06</lastmod><image:image><image:loc>https://www.candletutor.com/patterns/img/doji-shape.svg</image:loc></image:image><image:image><image:loc>https://www.candletutor.com/patterns/img/doji.svg</image:loc></image:image></url>
+<url><loc>https://www.candletutor.com/patterns/dragonfly-doji</loc><lastmod>2026-12-06</lastmod><image:image><image:loc>https://www.candletutor.com/patterns/img/dragonfly-doji-shape.svg</image:loc></image:image><image:image><image:loc>https://www.candletutor.com/patterns/img/dragonfly-doji.svg</image:loc></image:image></url>
+<url><loc>https://www.candletutor.com/patterns/gravestone-doji</loc><lastmod>2026-12-06</lastmod><image:image><image:loc>https://www.candletutor.com/patterns/img/gravestone-doji-shape.svg</image:loc></image:image><image:image><image:loc>https://www.candletutor.com/patterns/img/gravestone-doji.svg</image:loc></image:image></url>
+<url><loc>https://www.candletutor.com/patterns/spinning-top</loc><lastmod>2026-12-06</lastmod><image:image><image:loc>https://www.candletutor.com/patterns/img/spinning-top-shape.svg</image:loc></image:image><image:image><image:loc>https://www.candletutor.com/patterns/img/spinning-top.svg</image:loc></image:image></url>
+<url><loc>https://www.candletutor.com/patterns/marubozu</loc><lastmod>2026-12-06</lastmod><image:image><image:loc>https://www.candletutor.com/patterns/img/marubozu-shape.svg</image:loc></image:image><image:image><image:loc>https://www.candletutor.com/patterns/img/marubozu.svg</image:loc></image:image></url>
+<url><loc>https://www.candletutor.com/patterns/hammer</loc><lastmod>2026-12-06</lastmod><image:image><image:loc>https://www.candletutor.com/patterns/img/hammer-shape.svg</image:loc></image:image><image:image><image:loc>https://www.candletutor.com/patterns/img/hammer.svg</image:loc></image:image></url>
+<url><loc>https://www.candletutor.com/patterns/hanging-man</loc><lastmod>2026-12-06</lastmod><image:image><image:loc>https://www.candletutor.com/patterns/img/hanging-man-shape.svg</image:loc></image:image><image:image><image:loc>https://www.candletutor.com/patterns/img/hanging-man.svg</image:loc></image:image></url>
+<url><loc>https://www.candletutor.com/patterns/inverted-hammer</loc><lastmod>2026-12-06</lastmod><image:image><image:loc>https://www.candletutor.com/patterns/img/inverted-hammer-shape.svg</image:loc></image:image><image:image><image:loc>https://www.candletutor.com/patterns/img/inverted-hammer.svg</image:loc></image:image></url>
+<url><loc>https://www.candletutor.com/patterns/shooting-star</loc><lastmod>2026-12-06</lastmod><image:image><image:loc>https://www.candletutor.com/patterns/img/shooting-star-shape.svg</image:loc></image:image><image:image><image:loc>https://www.candletutor.com/patterns/img/shooting-star.svg</image:loc></image:image></url>
+<url><loc>https://www.candletutor.com/patterns/bullish-engulfing</loc><lastmod>2026-12-06</lastmod><image:image><image:loc>https://www.candletutor.com/patterns/img/bullish-engulfing-shape.svg</image:loc></image:image><image:image><image:loc>https://www.candletutor.com/patterns/img/bullish-engulfing.svg</image:loc></image:image></url>
+<url><loc>https://www.candletutor.com/patterns/bearish-engulfing</loc><lastmod>2026-12-06</lastmod><image:image><image:loc>https://www.candletutor.com/patterns/img/bearish-engulfing-shape.svg</image:loc></image:image><image:image><image:loc>https://www.candletutor.com/patterns/img/bearish-engulfing.svg</image:loc></image:image></url>
+<url><loc>https://www.candletutor.com/patterns/bullish-harami</loc><lastmod>2026-12-06</lastmod><image:image><image:loc>https://www.candletutor.com/patterns/img/bullish-harami-shape.svg</image:loc></image:image><image:image><image:loc>https://www.candletutor.com/patterns/img/bullish-harami.svg</image:loc></image:image></url>
+<url><loc>https://www.candletutor.com/patterns/bearish-harami</loc><lastmod>2026-12-06</lastmod><image:image><image:loc>https://www.candletutor.com/patterns/img/bearish-harami-shape.svg</image:loc></image:image><image:image><image:loc>https://www.candletutor.com/patterns/img/bearish-harami.svg</image:loc></image:image></url>
+<url><loc>https://www.candletutor.com/patterns/piercing-line</loc><lastmod>2026-12-06</lastmod><image:image><image:loc>https://www.candletutor.com/patterns/img/piercing-line-shape.svg</image:loc></image:image><image:image><image:loc>https://www.candletutor.com/patterns/img/piercing-line.svg</image:loc></image:image></url>
+<url><loc>https://www.candletutor.com/patterns/dark-cloud-cover</loc><lastmod>2026-12-06</lastmod><image:image><image:loc>https://www.candletutor.com/patterns/img/dark-cloud-cover-shape.svg</image:loc></image:image><image:image><image:loc>https://www.candletutor.com/patterns/img/dark-cloud-cover.svg</image:loc></image:image></url>
+<url><loc>https://www.candletutor.com/patterns/morning-star</loc><lastmod>2026-12-06</lastmod><image:image><image:loc>https://www.candletutor.com/patterns/img/morning-star-shape.svg</image:loc></image:image><image:image><image:loc>https://www.candletutor.com/patterns/img/morning-star.svg</image:loc></image:image></url>
+<url><loc>https://www.candletutor.com/patterns/evening-star</loc><lastmod>2026-12-06</lastmod><image:image><image:loc>https://www.candletutor.com/patterns/img/evening-star-shape.svg</image:loc></image:image><image:image><image:loc>https://www.candletutor.com/patterns/img/evening-star.svg</image:loc></image:image></url>
+<url><loc>https://www.candletutor.com/patterns/three-white-soldiers</loc><lastmod>2026-12-06</lastmod><image:image><image:loc>https://www.candletutor.com/patterns/img/three-white-soldiers-shape.svg</image:loc></image:image><image:image><image:loc>https://www.candletutor.com/patterns/img/three-white-soldiers.svg</image:loc></image:image></url>
+<url><loc>https://www.candletutor.com/patterns/three-black-crows</loc><lastmod>2026-12-06</lastmod><image:image><image:loc>https://www.candletutor.com/patterns/img/three-black-crows-shape.svg</image:loc></image:image><image:image><image:loc>https://www.candletutor.com/patterns/img/three-black-crows.svg</image:loc></image:image></url>
+<url><loc>https://www.candletutor.com/contact</loc><lastmod>2026-12-06</lastmod></url>
+<url><loc>https://www.candletutor.com/learn/risk-reward-calculator</loc><lastmod>2026-12-06</lastmod></url>
 </urlset>
-

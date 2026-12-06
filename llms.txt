@@ -15,7 +15,10 @@
 - [Chart patterns](https://www.candletutor.com/learn/chart-patterns): Learn to treat patterns as hypotheses that need context.
 - [Risk management](https://www.candletutor.com/learn/risk-management): Educational information about uncertainty and risk controls.
 - [How to read candlestick charts](https://www.candletutor.com/learn/how-to-read-candlestick-charts): Open, high, low, close, bodies and wicks explained for beginners, with a practice routine.
-- [Candlestick patterns explained](https://www.candletutor.com/learn/candlestick-patterns): Doji, hammer, engulfing, harami and star patterns, and why context beats the name.
+- [Candlestick pattern library](https://www.candletutor.com/patterns): 19 candlestick patterns with diagrams, chart examples, rules, confirmation and invalidation.
+- [Candlestick patterns cheat sheet](https://www.candletutor.com/patterns/cheat-sheet): Printable one-page summary of every pattern.
+- [Candlestick pattern quiz](https://www.candletutor.com/patterns/quiz): Identify patterns from diagrams.
+- [Risk/reward ratio calculator](https://www.candletutor.com/learn/risk-reward-calculator): Reward-to-risk ratio, break-even win rate and position size.
 - [Moving averages explained](https://www.candletutor.com/learn/moving-averages): How SMA and EMA are calculated, common periods, crossovers, lag and whipsaws.
 - [RSI indicator explained](https://www.candletutor.com/learn/rsi-indicator): The formula, the 70 and 30 levels, divergence and why overbought is not a sell signal.
 - [RSI divergence explained](https://www.candletutor.com/learn/rsi-divergence-explained): How bullish and bearish divergence compare price swings with RSI, and why the pattern is not a standalone signal.
@@ -26,6 +29,7 @@
 - [Pricing](https://www.candletutor.com/pricing): Free and Premium plan limits and billing terms.
 - [About CandleTutor](https://www.candletutor.com/about): Product purpose and limitations.
 - [Privacy and data](https://www.candletutor.com/privacy): How account, chart, and payment information is handled.
+- [Contact](https://www.candletutor.com/contact): candletutor@gmail.com for account, billing, privacy and corrections.
 
 ## Policies
 - [Sitemap](https://www.candletutor.com/sitemap.xml)
