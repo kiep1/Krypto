@@ -41,9 +41,9 @@
     const box = document.createElement('div');
     box.className = 'consent-banner';
     box.setAttribute('role', 'dialog');
-    box.setAttribute('aria-label', 'Cookie preferences');
+    box.setAttribute('aria-label', 'Cookies');
     const text = document.createElement('p');
-    text.innerHTML = 'We use Google Analytics cookies to understand which pages help people learn, so we can improve the site. They are only set if you accept. <a href="/privacy#analytics">Privacy details</a>';
+    text.innerHTML = 'We use cookies to analyse site traffic and improve your experience. You can accept or decline them. <a href="/privacy#analytics">Learn more</a>';
     const actions = document.createElement('div');
     actions.className = 'consent-actions';
     const decline = document.createElement('button');
@@ -53,7 +53,7 @@
     const accept = document.createElement('button');
     accept.type = 'button';
     accept.className = 'button primary';
-    accept.textContent = 'Accept analytics';
+    accept.textContent = 'Accept cookies';
     decline.addEventListener('click', () => { write('denied'); removeGaCookies(); box.remove(); });
     accept.addEventListener('click', () => { write('granted'); box.remove(); loadAnalytics(); });
     actions.append(decline, accept);

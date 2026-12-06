@@ -100,7 +100,7 @@ ${page.body}
 </main>
 ${footer()}
 <script src="/member.min.js?v=20261206e" defer></script>
-<script src="/consent.min.js?v=20261206e" defer></script>
+<script src="/consent.min.js?v=20261206f" defer></script>
 ${(page.scripts || []).map((src) => `<script src="${src}" defer></script>`).join('\n')}
 </body>
 </html>`;
