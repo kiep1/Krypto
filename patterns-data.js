@@ -12,7 +12,7 @@ const PATTERNS = [
     bias: 'indecision',
     keyword: 'doji candlestick',
     title: 'Doji Candlestick Pattern: Meaning, Types and How to Read It',
-    metaDescription: 'What a doji candlestick is, how to recognise one, what it says about buyers and sellers, the main doji types, and why a doji alone does not predict direction.',
+    metaDescription: 'What a doji candlestick is, how to recognize one, what it says about buyers and sellers, the main doji types, and why a doji alone does not predict direction.',
     intro: 'A doji is a candle whose open and close are at, or almost at, the same price. Price moved during the period, but it ended where it began. The doji is the purest picture of indecision on a candlestick chart.',
     rules: [
       'The open and close are equal or very close: the body is a thin line or a sliver.',
@@ -115,7 +115,7 @@ const PATTERNS = [
     rules: [
       'The body is small compared with the total range.',
       'There are visible upper and lower wicks, usually of similar length.',
-      'The body colour matters little; the balance is the point.'
+      'The body color matters little; the balance is the point.'
     ],
     meaning: 'A spinning top describes a period in which neither buyers nor sellers finished in control. After a strong trend, it can show that momentum is fading. In a range, it is simply ordinary noise.',
     confirmation: 'Like a doji, a spinning top needs the following candles to show direction. A close beyond its high or low after a long move is what traders watch.',
@@ -129,7 +129,7 @@ const PATTERNS = [
     faq: [
       { q: 'What is the difference between a spinning top and a doji?', a: 'A doji has almost no body. A spinning top has a small but visible body, with wicks on both sides.' },
       { q: 'Is a spinning top bullish or bearish?', a: 'Neither. It shows indecision. What matters is where it appears and what the following candles do.' },
-      { q: 'Does the colour of a spinning top matter?', a: 'Very little. A small green or red body both describe a period where open and close were close together.' }
+      { q: 'Does the color of a spinning top matter?', a: 'Very little. A small green or red body both describe a period where open and close were close together.' }
     ],
     candles: [[100, 102.2, 99.7, 101.8], [101.8, 104.1, 101.5, 103.8], [103.8, 106.2, 103.5, 105.9], [105.4, 108, 102.9, 106.1], [105.9, 106.3, 103.6, 104]],
     pattern: [3],
@@ -198,7 +198,7 @@ const PATTERNS = [
     faq: [
       { q: 'Is a hammer candlestick bullish?', a: 'It is read as a potential bullish reversal sign after a decline, because lower prices were rejected. Confirmation from the following candle matters.' },
       { q: 'What is the difference between a hammer and a hanging man?', a: 'Nothing in the shape. A hammer appears after a decline and a hanging man after an advance.' },
-      { q: 'Does the colour of a hammer matter?', a: 'A green hammer closed above its open, which shows a slightly stronger recovery. A red hammer is still a hammer if the other rules are met.' },
+      { q: 'Does the color of a hammer matter?', a: 'A green hammer closed above its open, which shows a slightly stronger recovery. A red hammer is still a hammer if the other rules are met.' },
       { q: 'How long should the lower wick be?', a: 'The common rule is at least twice the body. Some traders use three times. A longer wick shows a deeper rejection.' }
     ],
     candles: [[106, 106.4, 103.4, 103.8], [103.8, 104.2, 101, 101.4], [101.4, 101.8, 98.6, 98.9], [98.2, 99.2, 94.5, 99], [99, 101.5, 98.8, 101.2]],
@@ -233,7 +233,7 @@ const PATTERNS = [
     faq: [
       { q: 'Is a hanging man bearish?', a: 'It is a potential bearish warning after an advance. Because the candle closes near its high, most traders wait for a weaker close on the next candle.' },
       { q: 'Hanging man vs hammer: what is the difference?', a: 'The shape is the same. A hanging man follows a rise; a hammer follows a decline.' },
-      { q: 'Does a red hanging man matter more?', a: 'Some traders give a red body slightly more weight because the period closed below its open, but confirmation still matters more than colour.' }
+      { q: 'Does a red hanging man matter more?', a: 'Some traders give a red body slightly more weight because the period closed below its open, but confirmation still matters more than color.' }
     ],
     candles: [[100, 102.2, 99.7, 101.9], [101.9, 104.2, 101.6, 103.9], [103.9, 106, 103.6, 105.6], [105.6, 105.8, 101.6, 105.2], [105.1, 105.3, 102.6, 102.9]],
     pattern: [3],
@@ -288,7 +288,7 @@ const PATTERNS = [
       'The body is small and sits in the lower part of the range.',
       'The upper wick is at least about twice the body’s length.',
       'There is little or no lower wick.',
-      'A red body shows a slightly weaker close, but either colour counts.'
+      'A red body shows a slightly weaker close, but either color counts.'
     ],
     meaning: 'The long upper wick is a record of higher prices that buyers reached but could not hold. After a rise, that rejection suggests the buying that drove the move is meeting supply. It is the bearish mirror image of the hammer.',
     confirmation: 'Traders commonly wait for the next candle to close below the shooting star’s body or low. A shooting star at a previously tested resistance area and on a higher timeframe carries more weight.',
@@ -304,7 +304,7 @@ const PATTERNS = [
       { q: 'Is a shooting star bullish or bearish?', a: 'It is read as a potential bearish reversal sign after an advance. Confirmation from the following candle matters.' },
       { q: 'What is the difference between a shooting star and an inverted hammer?', a: 'Only the context. A shooting star follows a rise; an inverted hammer follows a decline.' },
       { q: 'Shooting star vs gravestone doji?', a: 'Both reject higher prices. A shooting star has a small visible body; a gravestone doji has almost none.' },
-      { q: 'What timeframe is best for shooting star patterns?', a: 'Higher timeframes such as daily or weekly summarise more trading and tend to be less noisy than intraday charts.' }
+      { q: 'What timeframe is best for shooting star patterns?', a: 'Higher timeframes such as daily or weekly summarize more trading and tend to be less noisy than intraday charts.' }
     ],
     candles: [[100, 102.2, 99.7, 101.9], [101.9, 104.2, 101.6, 103.9], [103.9, 106, 103.6, 105.6], [105.6, 109.6, 104.9, 105.1], [105, 105.2, 102.4, 102.7]],
     pattern: [3],
@@ -634,7 +634,7 @@ const PATTERNS = [
       'Each candle closes near its low, with small lower wicks.'
     ],
     meaning: 'Sellers won three periods in a row and closed each one near the bottom. That persistence is what distinguishes the pattern from a single bearish candle.',
-    confirmation: 'The pattern contains its own follow-through. Traders look at whether price stays below the middle of the third crow and how far the move has already travelled.',
+    confirmation: 'The pattern contains its own follow-through. Traders look at whether price stays below the middle of the third crow and how far the move has already traveled.',
     invalidation: 'A close back above the first crow’s open erases the move.',
     mistakes: [
       'Selling after three large down candles without checking whether price is already near support.',

@@ -2,6 +2,7 @@
 
 const { PATTERNS, PATTERN_BY_SLUG } = require('./patterns-data');
 const { SITE_ORIGIN, escapeHtml, breadcrumbSchema, breadcrumbs, renderPage, analyzerCta, embedBox } = require('./site-layout');
+const { videoBox, videoSchema } = require('./video-embeds');
 
 const PUBLISHED = '2026-12-06';
 const UPDATED_LABEL = 'December 6, 2026';
@@ -171,6 +172,7 @@ function patternPage(pattern) {
         </tbody></table></div>
         <h2 id="identify">How to identify a ${escapeHtml(pattern.name.toLowerCase())}</h2>
         <ul>${pattern.rules.map((rule) => `<li>${escapeHtml(rule)}</li>`).join('')}</ul>
+        ${videoBox(pattern.slug)}
         <h2 id="meaning">What the ${escapeHtml(pattern.name.toLowerCase())} shows</h2>
         <p>${escapeHtml(pattern.meaning)}</p>
         <h2 id="example">${escapeHtml(pattern.name)} example on a chart</h2>
@@ -186,12 +188,12 @@ function patternPage(pattern) {
         <ul>${pattern.mistakes.map((mistake) => `<li>${escapeHtml(mistake)}</li>`).join('')}</ul>
         <h2 id="related">Related patterns</h2>
         <div class="pattern-grid pattern-grid-small">${related.map(patternCard).join('')}</div>
-        <h2 id="practise">Practise recognising it</h2>
+        <h2 id="practice">Practice recognizing it</h2>
         <p>Test yourself with the <a href="/patterns/quiz">candlestick pattern quiz</a>, keep the <a href="/patterns/cheat-sheet">printable cheat sheet</a> next to your charts, or upload your own screenshot to the <a href="/#analyzer">chart analyzer</a> for an educational explanation of what is visible.</p>
         <p>To go deeper, read the free lesson <a href="/lessons/candlesticks-timeframes">Candlesticks and timeframes</a> and the lesson on <a href="/lessons/support-resistance-zones">support and resistance as zones</a>. Many traders also check a momentum or volume reading alongside a pattern — see <a href="/learn/rsi-indicator">RSI</a>, <a href="/indicators/obv">On-Balance Volume</a> and <a href="/indicators/atr">ATR</a> for sizing stops.</p>
         <h2 id="faq">Frequently asked questions</h2>
         ${pattern.faq.map((item) => `<h3>${escapeHtml(item.q)}</h3><p>${escapeHtml(item.a)}</p>`).join('')}
-        <div class="callout warning"><p>This page is educational and is not investment advice. Candlestick patterns describe past price behaviour; they do not guarantee what happens next, and any trade can lose money.</p></div>
+        <div class="callout warning"><p>This page is educational and is not investment advice. Candlestick patterns describe past price behavior; they do not guarantee what happens next, and any trade can lose money.</p></div>
         <nav class="pattern-pager" aria-label="More patterns"><a href="/patterns/${prev.slug}">← ${escapeHtml(prev.name)}</a><a href="/patterns">All patterns</a><a href="/patterns/${next.slug}">${escapeHtml(next.name)} →</a></nav>
       </article>
       <aside class="page-aside">
@@ -209,6 +211,7 @@ function patternPage(pattern) {
     schema: [
       { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: pattern.title, description: pattern.metaDescription, inLanguage: 'en', isPartOf: { '@id': `${SITE_ORIGIN}/#website` }, breadcrumb: { '@id': `${url}#breadcrumb` }, primaryImageOfPage: { '@type': 'ImageObject', url: `${SITE_ORIGIN}/patterns/img/${pattern.slug}-shape.svg` } },
       breadcrumbSchema(url, crumbs),
+      ...videoSchema(pattern.slug),
       { '@type': 'Article', headline: `${pattern.name} candlestick pattern`, description: pattern.metaDescription, mainEntityOfPage: url, image: [`${SITE_ORIGIN}/og-image.png`], datePublished: PUBLISHED, dateModified: PUBLISHED, author: { '@id': `${SITE_ORIGIN}/#organization` }, publisher: { '@id': `${SITE_ORIGIN}/#organization` }, inLanguage: 'en', about: { '@type': 'Thing', name: `${pattern.name} candlestick pattern` } }
     ],
     body
@@ -230,7 +233,7 @@ function hubPage() {
       <div class="hero-actions pattern-hub-actions"><a class="button primary" href="/patterns/cheat-sheet">Printable cheat sheet</a><a class="button secondary" href="/patterns/quiz">Take the quiz</a></div>
     </header>
     <div class="prose pattern-hub">
-      <p>A candlestick pattern is a named arrangement of one to three candles. Each name is shorthand for a description of price behaviour, such as “price fell, then recovered most of the move within the same period”. Treat every pattern as a <em>hypothesis</em>: it says something about how a period ended, and whether it matters depends on where it appears and what happens afterwards.</p>
+      <p>A candlestick pattern is a named arrangement of one to three candles. Each name is shorthand for a description of price behavior, such as “price fell, then recovered most of the move within the same period”. Treat every pattern as a <em>hypothesis</em>: it says something about how a period ended, and whether it matters depends on where it appears and what happens afterwards.</p>
       ${sections}
       ${analyzerCta('Not sure which pattern you are looking at?', 'Upload a chart screenshot and the analyzer will describe the visible structure and any patterns it can identify, with what would confirm or contradict them.')}
       <h2 id="context">Why context matters more than the name</h2>
@@ -238,13 +241,13 @@ function hubPage() {
       <ul>
         <li><strong>Location.</strong> Did it form at a level where price has previously reacted? See <a href="/learn/support-and-resistance">support and resistance zones</a>.</li>
         <li><strong>The move before it.</strong> Reversal patterns assume there was something to reverse.</li>
-        <li><strong>Timeframe.</strong> Patterns on daily or weekly charts summarise more trading than those on a 1-minute chart.</li>
-        <li><strong>Confirmation.</strong> What did the following candles do? A pattern that is not followed by the expected behaviour has failed.</li>
+        <li><strong>Timeframe.</strong> Patterns on daily or weekly charts summarize more trading than those on a 1-minute chart.</li>
+        <li><strong>Confirmation.</strong> What did the following candles do? A pattern that is not followed by the expected behavior has failed.</li>
         <li><strong>Volume.</strong> Unusually active periods can say more about participation than quiet ones.</li>
       </ul>
       <h2 id="reliability">How reliable are candlestick patterns?</h2>
       <p>Less reliable than most social-media content suggests. Academic and practitioner studies have produced mixed results: some find small effects in certain markets and periods, others find that the effects disappear after trading costs or fail on new data. Many patterns are also defined loosely, so two people can disagree about whether a candle “counts”.</p>
-      <p>It is safer to use patterns to organise observations and build scenarios than to treat them as buy or sell triggers: state what you see, what would support the idea, and what would invalidate it. Plan the risk first with the <a href="/learn/position-size-calculator">position size calculator</a>, and read <a href="/learn/risk-management">risk management basics</a>. For larger shapes that develop over weeks, see <a href="/chart-patterns">chart patterns</a>.</p>
+      <p>It is safer to use patterns to organize observations and build scenarios than to treat them as buy or sell triggers: state what you see, what would support the idea, and what would invalidate it. Plan the risk first with the <a href="/learn/position-size-calculator">position size calculator</a>, and read <a href="/learn/risk-management">risk management basics</a>. For larger shapes that develop over weeks, see <a href="/chart-patterns">chart patterns</a>.</p>
       <h2 id="checklist">A checklist before you trust a pattern</h2>
       <ol>
         <li>Which timeframe is the pattern on, and what does the higher timeframe look like?</li>
@@ -257,7 +260,7 @@ function hubPage() {
       <h3>What is the most reliable candlestick pattern?</h3>
       <p>No pattern is reliably predictive on its own. Patterns that form at meaningful areas on higher timeframes and are followed by confirming price action are generally given more weight, but none removes uncertainty.</p>
       <h3>How many candlestick patterns are there?</h3>
-      <p>Dozens are named, and many are variations of a few ideas: indecision (doji), rejection (long wicks), reversal of the prior period (engulfing) and slowing momentum (harami). Learning those ideas is more useful than memorising every name.</p>
+      <p>Dozens are named, and many are variations of a few ideas: indecision (doji), rejection (long wicks), reversal of the prior period (engulfing) and slowing momentum (harami). Learning those ideas is more useful than memorizing every name.</p>
       <h3>Do candlestick patterns work in crypto and forex?</h3>
       <p>The shapes appear in any market. Crypto and forex trade almost continuously, so gaps that some traditional definitions require are rare, and many traders relax those rules. Context and risk control matter even more in volatile markets.</p>
       <h3>Is there a candlestick patterns PDF?</h3>
@@ -303,7 +306,7 @@ function cheatSheetPage() {
         <li><strong>Define confirmation and failure.</strong> Decide what would support the idea and what would prove it wrong before acting.</li>
       </ol>
       <p class="print-only">Full explanations and chart examples: www.candletutor.com/patterns · Educational content, not investment advice.</p>
-      <div class="callout warning no-print"><p>This cheat sheet is educational and is not investment advice. Patterns describe past price behaviour and can fail.</p></div>
+      <div class="callout warning no-print"><p>This cheat sheet is educational and is not investment advice. Patterns describe past price behavior and can fail.</p></div>
     </div>
   </div>`;
   return renderPage({
@@ -340,7 +343,7 @@ function quizPage() {
       <div class="pq-actions"><button class="button primary" type="button" id="pq-next" hidden>Next question</button><button class="button secondary" type="button" id="pq-restart" hidden>Play again</button></div>
       <p class="pq-best" id="pq-best"></p>
     </section>
-    ${analyzerCta('Ready for a real chart?', 'Recognising a pattern in a diagram is step one. Upload a screenshot of a real chart and see how the analyzer reads its context.')}
+    ${analyzerCta('Ready for a real chart?', 'Recognizing a pattern in a diagram is step one. Upload a screenshot of a real chart and see how the analyzer reads its context.')}
     <div class="prose pattern-hub">
       <h2>How the quiz works</h2>
       <p>Each round shows ten patterns in random order. In “Shape only” mode you see the pattern on its own; in “In context” mode you see it after the move that came before it, which is how it appears on a real chart. Remember that some patterns share a shape: a hammer and a hanging man look the same, and only the prior trend tells them apart.</p>

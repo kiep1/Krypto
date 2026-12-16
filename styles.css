@@ -2352,3 +2352,28 @@ html, body { overflow-x: clip; }
 .lesson-related ul { margin: 0 0 8px; padding-left: 20px; }
 .lesson-related li { margin: 0 0 6px; }
 .lesson-related a { color: var(--mint); }
+
+/* Short explainer videos and the sample report */
+.video-box { margin: 8px 0 28px; display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr); gap: 20px; align-items: center; padding: 16px; border: 1px solid var(--line); border-radius: 18px; background: rgba(16,22,38,.6); }
+.video-box video { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; border-radius: 12px; background: #0d1322; }
+.video-box figcaption { color: var(--muted); font-size: 15px; line-height: 1.6; }
+.video-box figcaption strong { display: block; margin-bottom: 6px; color: var(--text); font: 700 20px/1.3 var(--display); }
+.sample-report { margin: 34px 0; }
+.sample-report-card { padding: 4px 20px 20px; border: 1px solid var(--line); border-radius: 18px; background: rgba(16,22,38,.6); }
+.sample-report .sample-rationale { margin: 8px 0 0; color: #b5c0d2; font-size: 14px; line-height: 1.65; }
+.sample-report .levels-grid { margin-top: 12px; }
+.sample-report .level-box strong { font-size: 15px; line-height: 1.4; }
+.sample-report .rationale-box h3 { margin: 0; font-size: 15px; }
+.sample-report .rationale-box p { font-size: 14px; }
+.sample-report .signal-label, .sample-report .signal-bottom span, .sample-report .level-box > span { font-size: 11px; }
+.sample-report-card + p { margin-top: 18px; }
+.sample-report .level-box { align-content: start; }
+.sample-report .rr-row span { flex: 0 0 auto; font-size: 13px; }
+@media (max-width: 600px) {
+  .video-box { grid-template-columns: 1fr; justify-items: center; }
+  .sample-report-card { padding: 2px 12px 14px; }
+  .sample-report .levels-grid { grid-template-columns: 1fr; }
+  .sample-report .signal-main { align-items: flex-start; }
+  .sample-report .rr-row { display: block; }
+  .sample-report .rr-row strong { display: block; margin-top: 4px; text-align: left; }
+}

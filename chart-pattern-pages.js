@@ -2,6 +2,7 @@
 // Chart pattern library: /chart-patterns hub, one page per pattern, a printable cheat sheet and SVG diagrams.
 const { CHART_PATTERNS, CHART_PATTERN_BY_SLUG } = require('./chart-patterns-data');
 const { SITE_ORIGIN, escapeHtml, breadcrumbSchema, breadcrumbs, renderPage, analyzerCta, embedBox } = require('./site-layout');
+const { videoBox, videoSchema } = require('./video-embeds');
 
 const PUBLISHED = '2026-12-06';
 const UPDATED_LABEL = 'December 6, 2026';
@@ -78,7 +79,7 @@ function patternPage(pattern) {
     </header>
     <div class="page-layout">
       <article class="prose">
-        <figure class="pattern-figure">${imgTag(pattern)}<figcaption>An idealised ${escapeHtml(lower)}. Dashed purple lines are the trendlines or neckline traders draw; the yellow circle marks where the pattern is confirmed and the dotted yellow line shows the traditional measured target. Real charts are rarely this clean.</figcaption></figure>
+        <figure class="pattern-figure">${imgTag(pattern)}<figcaption>An idealized ${escapeHtml(lower)}. Dashed purple lines are the trendlines or neckline traders draw; the yellow circle marks where the pattern is confirmed and the dotted yellow line shows the traditional measured target. Real charts are rarely this clean.</figcaption></figure>
         ${embedBox(`${SITE_ORIGIN}/chart-patterns/img/${pattern.slug}.svg`, url, `${pattern.name} chart pattern diagram`, W, H)}
         <div class="table-scroll"><table class="comparison-table pattern-facts"><tbody>
           <tr><th scope="row">Type</th><td>${TYPE_LABEL[pattern.type]}</td></tr>
@@ -88,6 +89,7 @@ function patternPage(pattern) {
         </tbody></table></div>
         <h2 id="identify">How to identify a ${escapeHtml(lower)}</h2>
         <ul>${pattern.rules.map((rule) => `<li>${escapeHtml(rule)}</li>`).join('')}</ul>
+        ${videoBox(pattern.slug)}
         <h2 id="meaning">What the ${escapeHtml(lower)} shows</h2>
         <p>${escapeHtml(pattern.meaning)}</p>
         <p>Like every chart pattern, it is drawn by people after the fact. Where a swing “counts”, where exactly a line goes and when the pattern is “complete” all vary between analysts, so treat the name as a description of what price has done, not as a prediction.</p>
@@ -107,7 +109,7 @@ function patternPage(pattern) {
         <p>Smaller, one- to three-candle shapes often appear at the key points of a chart pattern — for example a <a href="/patterns/shooting-star">shooting star</a> at the right shoulder or a <a href="/patterns/bullish-engulfing">bullish engulfing</a> candle on a retest. See the <a href="/patterns">candlestick pattern library</a>, or keep the <a href="/chart-patterns/cheat-sheet">chart patterns cheat sheet</a> next to your screen.</p>
         <h2 id="faq">Frequently asked questions</h2>
         ${pattern.faq.map((item) => `<h3>${escapeHtml(item.q)}</h3><p>${escapeHtml(item.a)}</p>`).join('')}
-        <div class="callout warning"><p>This page is educational and is not investment advice. Chart patterns describe past price behaviour; they do not guarantee what happens next, and any trade can lose money.</p></div>
+        <div class="callout warning"><p>This page is educational and is not investment advice. Chart patterns describe past price behavior; they do not guarantee what happens next, and any trade can lose money.</p></div>
         <nav class="pattern-pager" aria-label="More chart patterns"><a href="/chart-patterns/${prev.slug}">← ${escapeHtml(prev.name)}</a><a href="/chart-patterns">All chart patterns</a><a href="/chart-patterns/${next.slug}">${escapeHtml(next.name)} →</a></nav>
       </article>
       <aside class="page-aside">
@@ -125,6 +127,7 @@ function patternPage(pattern) {
     schema: [
       { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: pattern.title, description: pattern.metaDescription, inLanguage: 'en', isPartOf: { '@id': `${SITE_ORIGIN}/#website` }, breadcrumb: { '@id': `${url}#breadcrumb` }, primaryImageOfPage: { '@type': 'ImageObject', url: `${SITE_ORIGIN}/chart-patterns/img/${pattern.slug}.svg` } },
       breadcrumbSchema(url, crumbs),
+      ...videoSchema(pattern.slug),
       { '@type': 'Article', headline: `${pattern.name} pattern`, description: pattern.metaDescription, mainEntityOfPage: url, image: [`${SITE_ORIGIN}/og-image.png`], datePublished: PUBLISHED, dateModified: PUBLISHED, author: { '@id': `${SITE_ORIGIN}/#organization` }, publisher: { '@id': `${SITE_ORIGIN}/#organization` }, inLanguage: 'en', about: { '@type': 'Thing', name: `${pattern.name} chart pattern` } },
       { '@type': 'FAQPage', mainEntity: pattern.faq.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })) }
     ],
@@ -221,7 +224,7 @@ function cheatSheetPage() {
         <li><strong>Define failure.</strong> Decide what would prove the idea wrong and size the trade from it.</li>
       </ol>
       <p class="print-only">Full explanations: www.candletutor.com/chart-patterns · Educational content, not investment advice.</p>
-      <div class="callout warning no-print"><p>This cheat sheet is educational and is not investment advice. Patterns describe past price behaviour and can fail.</p></div>
+      <div class="callout warning no-print"><p>This cheat sheet is educational and is not investment advice. Patterns describe past price behavior and can fail.</p></div>
     </div>
   </div>`;
   return renderPage({

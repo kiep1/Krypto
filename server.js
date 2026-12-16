@@ -143,6 +143,15 @@ app.get('/fonts/:file', (req, res, next) => {
   res.set('Access-Control-Allow-Origin', '*');
   res.sendFile(path.join(__dirname, 'fonts', req.params.file), { maxAge: '1y', immutable: true });
 });
+// Diagrams and short videos used in the guides and on pattern pages.
+app.get('/img/:file', (req, res, next) => {
+  if (!/^[a-z0-9-]+\.svg$/.test(req.params.file)) return next();
+  res.sendFile(path.join(__dirname, 'img', req.params.file), { maxAge: '7d' }, (err) => { if (err) next(); });
+});
+app.get('/videos/:file', (req, res, next) => {
+  if (!/^[a-z0-9-]+\.(mp4|jpg)$/.test(req.params.file)) return next();
+  res.sendFile(path.join(__dirname, 'videos', req.params.file), { maxAge: '30d' }, (err) => { if (err && !res.headersSent) next(); });
+});
 app.get('/consent.min.js', (_req, res) => res.sendFile(path.join(__dirname, 'consent.min.js'), { maxAge: '1y', immutable: true }));
 app.get('/patterns-tools.min.js', (_req, res) => res.sendFile(path.join(__dirname, 'patterns-tools.min.js'), { maxAge: '1y', immutable: true }));
 app.get('/favicon.svg', (_req, res) => res.sendFile(path.join(__dirname, 'favicon.svg'), { maxAge: '7d' }));

@@ -168,7 +168,7 @@ const INDICATORS = [
     settingsNote: 'Standard VWAP has no period setting — it simply resets each session. Some platforms add standard-deviation bands around it.',
     mistakes: ['Using session VWAP on daily or weekly charts, where it resets every bar.', 'Comparing VWAP from different data feeds.', 'Treating VWAP as support or resistance that must hold.'],
     faq: [
-      { q: 'Is VWAP a good indicator for day trading?', a: 'It is widely watched intraday because it summarises the session’s average traded price. Like any reference level, it can be crossed many times in a choppy session.' },
+      { q: 'Is VWAP a good indicator for day trading?', a: 'It is widely watched intraday because it summarizes the session’s average traded price. Like any reference level, it can be crossed many times in a choppy session.' },
       { q: 'What is the difference between VWAP and a moving average?', a: 'A moving average weights each bar equally over a fixed window. VWAP weights by volume and covers the whole session so far.' },
       { q: 'Why does VWAP reset?', a: 'Because it measures the average price of the current session. Anchored VWAP is the version that starts from a point you choose.' }
     ],
