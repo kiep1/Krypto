@@ -25,7 +25,7 @@
 - [RSI indicator explained](https://www.candletutor.com/learn/rsi-indicator): The formula, the 70 and 30 levels, divergence and why overbought is not a sell signal.
 - [RSI divergence explained](https://www.candletutor.com/learn/rsi-divergence-explained): How bullish and bearish divergence compare price swings with RSI, and why the pattern is not a standalone signal.
 - [Paper trading for beginners](https://www.candletutor.com/learn/paper-trading-for-beginners): A structured simulation practice routine, journaling fields, and limits of hypothetical results.
-- [Trading journal template](https://www.candletutor.com/learn/trading-journal-template): A copyable checklist for chart context, observations, assumptions, and review notes.
+- [Trading journal template](https://www.candletutor.com/learn/trading-journal-template): Free Excel/Google Sheets journal that calculates R multiples, win rate and expectancy, with worked examples.
 - [Position size calculator](https://www.candletutor.com/learn/position-size-calculator): Free calculator that turns a risk limit and a stop into a position size.
 - [Frequently asked questions](https://www.candletutor.com/faq): Product, privacy, analysis, and subscription answers.
 - [Pricing](https://www.candletutor.com/pricing): Free and Premium plan limits and billing terms.

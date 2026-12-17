@@ -148,6 +148,10 @@ app.get('/img/:file', (req, res, next) => {
   if (!/^[a-z0-9-]+\.svg$/.test(req.params.file)) return next();
   res.sendFile(path.join(__dirname, 'img', req.params.file), { maxAge: '7d' }, (err) => { if (err) next(); });
 });
+app.get('/downloads/:file', (req, res, next) => {
+  if (!/^[a-z0-9-]+\.xlsx$/.test(req.params.file)) return next();
+  res.download(path.join(__dirname, 'downloads', req.params.file), { maxAge: '1d' }, (err) => { if (err && !res.headersSent) next(); });
+});
 app.get('/videos/:file', (req, res, next) => {
   if (!/^[a-z0-9-]+\.(mp4|jpg)$/.test(req.params.file)) return next();
   res.sendFile(path.join(__dirname, 'videos', req.params.file), { maxAge: '30d' }, (err) => { if (err && !res.headersSent) next(); });
@@ -244,7 +248,7 @@ app.get('/lessons/:slug', async (req, res, next) => {
     const body = memberContentUnavailable
       ? '<div class="lesson-lock"><p class="page-label">PREMIUM CONTENT</p><h2>Lesson content is temporarily unavailable</h2><p>Please contact support before continuing your subscription.</p></div>'
       : locked
-      ? `<section class="lesson-preview"><p class="page-label">FREE PREVIEW</p>${renderLessonMarkdown(lesson.preview || lesson.summary)}</section><div class="lesson-lock"><p class="page-label">PREMIUM LESSON</p><h2>Unlock the complete lesson</h2><p>Read the free preview above first. Premium unlocks the complete lesson and its lesson tutor.</p><p><strong>7-day free trial:</strong> $0 for the first 7 days. A payment method is required. Unless you cancel before the trial ends, Stripe charges $9.99 USD/month and renews monthly until cancelled. <a href="/pricing">Read the full billing terms.</a></p><a class="button primary" href="/account?checkout=1">Start the 7-day free trial</a><p><small>The preview above is free. The complete lesson and its lesson tutor require Premium.</small></p></div>`
+      ? `<section class="lesson-preview"><p class="page-label">FREE PREVIEW</p>${renderLessonMarkdown(lesson.preview || lesson.summary)}</section><div class="lesson-lock"><p class="page-label">PREMIUM LESSON</p><h2>Unlock the complete lesson</h2><p>Read the free preview above first. Premium unlocks the complete lesson and its lesson tutor.</p><p><strong>7-day free trial:</strong> $0 for the first 7 days. A payment method is required. Unless you cancel before the trial ends, Stripe charges $9.99 USD/month and renews monthly until canceled. <a href="/pricing">Read the full billing terms.</a></p><a class="button primary" href="/account?checkout=1">Start the 7-day free trial</a><p><small>The preview above is free. The complete lesson and its lesson tutor require Premium.</small></p></div>`
       : renderLessonMarkdown(visibleLesson.content);
     const tutor = locked || memberContentUnavailable ? '' : `<section class="tutor-panel"><p class="page-label">LESSON TUTOR</p><h2>Ask a question about this lesson</h2><p>Get an explanation of the lesson concepts. The tutor does not give personal trading advice.</p><form id="tutor-form"><label class="field-label" for="tutor-question">Your question</label><textarea id="tutor-question" rows="3" maxlength="1200" required placeholder="Ask about a term or idea from this lesson"></textarea><button class="button secondary" type="submit">Ask the lesson tutor</button></form><p id="tutor-status" aria-live="polite"></p><div id="tutor-answer" class="analysis-body"></div></section>`;
     const template = fs.readFileSync(path.join(__dirname, 'lesson.html'), 'utf8');

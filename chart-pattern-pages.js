@@ -123,7 +123,7 @@ function patternPage(pattern) {
     path,
     title: `${pattern.title} | CandleTutor`,
     description: pattern.metaDescription,
-    scripts: ['/patterns-tools.min.js?v=20261206h'],
+    scripts: ['/patterns-tools.min.js?v=20261217b'],
     schema: [
       { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: pattern.title, description: pattern.metaDescription, inLanguage: 'en', isPartOf: { '@id': `${SITE_ORIGIN}/#website` }, breadcrumb: { '@id': `${url}#breadcrumb` }, primaryImageOfPage: { '@type': 'ImageObject', url: `${SITE_ORIGIN}/chart-patterns/img/${pattern.slug}.svg` } },
       breadcrumbSchema(url, crumbs),
@@ -189,7 +189,7 @@ function hubPage() {
     title: 'Chart Patterns: Visual Guide to 12 Classic Patterns | CandleTutor',
     description: 'A visual guide to chart patterns: head and shoulders, double top and bottom, triangles, flags, wedges and cup and handle — rules, confirmation, targets and failure.',
     ogType: 'website',
-    scripts: ['/patterns-tools.min.js?v=20261206h'],
+    scripts: ['/patterns-tools.min.js?v=20261217b'],
     schema: [
       { '@type': 'CollectionPage', '@id': `${url}#webpage`, url, name: 'Chart patterns', inLanguage: 'en', isPartOf: { '@id': `${SITE_ORIGIN}/#website` }, breadcrumb: { '@id': `${url}#breadcrumb` } },
       breadcrumbSchema(url, crumbs),
@@ -235,7 +235,7 @@ function cheatSheetPage() {
       { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: 'Chart patterns cheat sheet', inLanguage: 'en', isPartOf: { '@id': `${SITE_ORIGIN}/#website` }, breadcrumb: { '@id': `${url}#breadcrumb` } },
       breadcrumbSchema(url, crumbs)
     ],
-    scripts: ['/patterns-tools.min.js?v=20261206h'],
+    scripts: ['/patterns-tools.min.js?v=20261217b'],
     body
   });
 }

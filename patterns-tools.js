@@ -140,6 +140,73 @@
   }
 
   // ----- Risk/reward calculator -----
+  // ----- Bollinger Bands and VWAP calculators -----
+  const showRows = (out, rows) => {
+    out.replaceChildren(...rows.map(([label, value]) => {
+      const row = document.createElement('div');
+      row.className = 'rr-out-row';
+      const a = document.createElement('span');
+      a.textContent = label;
+      const b = document.createElement('strong');
+      b.textContent = value;
+      row.append(a, b);
+      return row;
+    }));
+  };
+  const showNote = (out, text) => { const p = document.createElement('p'); p.textContent = text; out.replaceChildren(p); };
+  const decimals = (v) => (Math.abs(v) >= 1 ? 2 : 6);
+  const fmt = (v, d) => v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+  const bb = document.querySelector('#bb-form');
+  if (bb) {
+    const out = document.querySelector('#bb-result');
+    const update = () => {
+      const closes = bb.querySelector('#bb-closes').value.split(/[\s,;]+/).filter(Boolean).map(Number);
+      const period = Number(bb.querySelector('#bb-period').value);
+      const mult = Number(bb.querySelector('#bb-mult').value);
+      if (closes.some((v) => !Number.isFinite(v))) return showNote(out, 'Use numbers with a decimal point, separated by commas or spaces.');
+      if (!Number.isInteger(period) || period < 2 || !(mult > 0)) return showNote(out, 'The period must be a whole number of 2 or more, and the deviations must be above 0.');
+      if (closes.length < period) return showNote(out, `Add ${period - closes.length} more closing price(s) for a ${period}-period band.`);
+      const used = closes.slice(-period);
+      const mean = used.reduce((a, b) => a + b, 0) / period;
+      const sd = Math.sqrt(used.reduce((a, b) => a + (b - mean) ** 2, 0) / period);
+      const upper = mean + mult * sd;
+      const lower = mean - mult * sd;
+      const last = used[period - 1];
+      const d = decimals(mean);
+      return showRows(out, [['Upper band', fmt(upper, d)], ['Middle band (average)', fmt(mean, d)], ['Lower band', fmt(lower, d)], ['Standard deviation', fmt(sd, d)], ['Band width', mean ? `${fmt(((upper - lower) / mean) * 100, 2)}%` : '—'], ['%B of the last close', upper > lower ? fmt((last - lower) / (upper - lower), 2) : '—']]);
+    };
+    bb.addEventListener('input', update);
+    bb.addEventListener('submit', (event) => event.preventDefault());
+    update();
+  }
+
+  const vw = document.querySelector('#vwap-form');
+  if (vw) {
+    const out = document.querySelector('#vwap-result');
+    const update = () => {
+      const lines = vw.querySelector('#vwap-bars').value.split('\n').filter((line) => line.trim());
+      let pv = 0;
+      let volume = 0;
+      let close = 0;
+      for (let i = 0; i < lines.length; i += 1) {
+        const bar = lines[i].split(/[\s,;]+/).filter(Boolean).map(Number);
+        if (bar.length !== 4 || bar.some((v) => !Number.isFinite(v))) return showNote(out, `Line ${i + 1} needs four numbers: high, low, close, volume.`);
+        if (bar[0] < bar[1] || bar[2] > bar[0] || bar[2] < bar[1] || bar[3] < 0) return showNote(out, `Check line ${i + 1}: the close must be between the low and the high, and volume cannot be negative.`);
+        pv += ((bar[0] + bar[1] + bar[2]) / 3) * bar[3];
+        volume += bar[3];
+        close = bar[2];
+      }
+      if (!volume) return showNote(out, 'Add at least one bar with volume.');
+      const value = pv / volume;
+      const d = Math.abs(value) >= 1 ? 3 : 6;
+      return showRows(out, [['VWAP', fmt(value, d)], ['Bars', String(lines.length)], ['Total volume', fmt(volume, 0)], ['Last close', fmt(close, d)], ['Last close vs VWAP', `${close >= value ? '+' : '−'}${fmt(Math.abs((close / value - 1) * 100), 2)}%`]]);
+    };
+    vw.addEventListener('input', update);
+    vw.addEventListener('submit', (event) => event.preventDefault());
+    update();
+  }
+
   const rr = document.querySelector('#rr-form');
   if (rr) {
     const fields = ['rr-entry', 'rr-stop', 'rr-target', 'rr-account', 'rr-risk'].map((id) => rr.querySelector(`#${id}`));

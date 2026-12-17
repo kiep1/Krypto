@@ -43,8 +43,8 @@ const INDICATORS = [
     fullName: 'Bollinger Bands',
     type: 'volatility',
     settings: '20-period SMA, 2 standard deviations',
-    title: 'Bollinger Bands Explained: Formula and the Squeeze',
-    metaDescription: 'What Bollinger Bands are, the 20-period / 2 standard deviation formula, how to read band width and the squeeze, band walks, and why touching a band is not a signal.',
+    title: 'Bollinger Bands: Calculator, Formula and Squeeze',
+    metaDescription: 'Free Bollinger Bands calculator, the 20-period formula worked by hand, how to read the squeeze, and how often price closes outside the bands by chance.',
     intro: 'Bollinger Bands are three lines drawn around price: a moving average in the middle and two bands a set number of standard deviations above and below it. The bands widen when price becomes more volatile and narrow when it becomes quieter.',
     formula: [
       'Middle band = 20-period simple moving average of close.',
@@ -147,8 +147,8 @@ const INDICATORS = [
     fullName: 'Volume-Weighted Average Price',
     type: 'volume',
     settings: 'Resets each session; typical price (H+L+C)/3',
-    title: 'VWAP Indicator Explained: Formula and How to Read It',
-    metaDescription: 'What VWAP (volume-weighted average price) is, how it is calculated, why it resets each session, how intraday traders read it, and where it does not apply.',
+    title: 'VWAP Explained: Calculator, Formula and Resets',
+    metaDescription: 'What VWAP is, with a free calculator and a bar-by-bar example. See why it flattens late in the day, when it resets, and how it differs from TWAP.',
     intro: 'VWAP (volume-weighted average price) is the average price of a session, weighted by how much was traded at each price. It answers the question: what has the average participant paid today? It resets at the start of every session.',
     formula: [
       'Typical price of each bar = (high + low + close) ÷ 3.',

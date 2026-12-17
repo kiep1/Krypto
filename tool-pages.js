@@ -103,7 +103,7 @@ function riskRewardPage() {
       breadcrumbSchema(url, crumbs),
       { '@type': 'WebApplication', name: 'Risk/reward ratio calculator', url, applicationCategory: 'FinanceApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } }
     ],
-    scripts: ['/patterns-tools.min.js?v=20261206h'],
+    scripts: ['/patterns-tools.min.js?v=20261217b'],
     body
   });
 }

@@ -4,6 +4,8 @@ const calc = require('./indicators-calc');
 const { INDICATORS, INDICATOR_BY_SLUG, EXTERNAL } = require('./indicators-data');
 const { SITE_ORIGIN, escapeHtml, breadcrumbSchema, breadcrumbs, renderPage, analyzerCta, embedBox } = require('./site-layout');
 
+const { EXTRAS } = require('./indicator-extras');
+
 const PUBLISHED = '2026-12-06';
 const META_LINE = 'AI-assisted educational content · Charts calculated from sample data with the formulas shown · Not reviewed by an investment adviser · Updated December 6, 2026';
 const TYPE_LABEL = { momentum: 'Momentum', volatility: 'Volatility', trend: 'Trend strength', volume: 'Volume', levels: 'Price levels', tool: 'Tool' };
@@ -227,14 +229,15 @@ function indicatorPage(ind) {
   const prev = INDICATORS[(idx - 1 + INDICATORS.length) % INDICATORS.length];
   const next = INDICATORS[(idx + 1) % INDICATORS.length];
   const nameLower = ind.name === ind.name.toUpperCase() ? ind.name : ind.name.toLowerCase().replace('fibonacci', 'Fibonacci').replace('bollinger', 'Bollinger');
-  const toc = [['formula', 'Formula'], ['chart', 'Chart example'], ['worked', 'Worked example'], ['read', 'How to read it'], ['watch', 'What traders watch'], ['limits', 'Limitations'], ['settings', 'Settings'], ['mistakes', 'Common mistakes'], ['faq', 'FAQ']];
+  const extra = EXTRAS[ind.slug];
+  const toc = [['formula', 'Formula'], ['chart', 'Chart example'], ['worked', 'Worked example'], ...(extra ? extra.toc : []), ['read', 'How to read it'], ['watch', 'What traders watch'], ['limits', 'Limitations'], ['settings', 'Settings'], ['mistakes', 'Common mistakes'], ['faq', 'FAQ']];
   const body = `<div class="page-wrap">
     ${breadcrumbs(crumbs)}
     <header class="page-hero">
       <p class="page-label">${TYPE_LABEL[ind.type].toUpperCase()} INDICATOR · ${escapeHtml(ind.fullName.toUpperCase())}</p>
       <h1>${escapeHtml(ind.name)}${ind.name === ind.fullName ? '' : ` (${escapeHtml(ind.fullName)})`} explained</h1>
       <p class="lede">${escapeHtml(ind.intro)}</p>
-      <p class="article-meta">${META_LINE}</p>
+      <p class="article-meta">${extra ? META_LINE.replace('December 6', 'December 17') : META_LINE}</p>
     </header>
     <div class="page-layout">
       <article class="prose">
@@ -251,7 +254,7 @@ function indicatorPage(ind) {
         <h2 id="worked">Worked example</h2>
         <p>The last values from the sample chart above${ex.note ? '. ' + escapeHtml(ex.note) : ''}:</p>
         <div class="table-scroll"><table class="comparison-table"><thead><tr>${ex.head.map((h) => `<th scope="col">${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${ex.rows.map((r) => `<tr>${r.map((c) => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
-        <h2 id="read">How to read ${escapeHtml(nameLower)}</h2>
+        ${extra ? extra.html : ''}<h2 id="read">How to read ${escapeHtml(nameLower)}</h2>
         <ul>${ind.read.map((s) => `<li>${s}</li>`).join('')}</ul>
         <h2 id="watch">What traders watch</h2>
         <ul>${ind.watch.map((s) => `<li>${s}</li>`).join('')}</ul>
@@ -281,11 +284,11 @@ function indicatorPage(ind) {
     path,
     title: `${ind.title} | CandleTutor`,
     description: ind.metaDescription,
-    scripts: ['/patterns-tools.min.js?v=20261206h'],
+    scripts: ['/patterns-tools.min.js?v=20261217b'],
     schema: [
       { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: ind.title, description: ind.metaDescription, inLanguage: 'en', isPartOf: { '@id': `${SITE_ORIGIN}/#website` }, breadcrumb: { '@id': `${url}#breadcrumb` }, primaryImageOfPage: { '@type': 'ImageObject', url: `${SITE_ORIGIN}/indicators/img/${ind.slug}.svg` } },
       breadcrumbSchema(url, crumbs),
-      { '@type': 'Article', headline: `${ind.name} explained`, description: ind.metaDescription, mainEntityOfPage: url, image: [`${SITE_ORIGIN}/og-image.png`], datePublished: PUBLISHED, dateModified: PUBLISHED, author: { '@id': `${SITE_ORIGIN}/#organization` }, publisher: { '@id': `${SITE_ORIGIN}/#organization` }, inLanguage: 'en', about: { '@type': 'Thing', name: ind.fullName } }
+      { '@type': 'Article', headline: `${ind.name} explained`, description: ind.metaDescription, mainEntityOfPage: url, image: [`${SITE_ORIGIN}/og-image.png`], datePublished: PUBLISHED, dateModified: extra ? extra.updated : PUBLISHED, author: { '@id': `${SITE_ORIGIN}/#organization` }, publisher: { '@id': `${SITE_ORIGIN}/#organization` }, inLanguage: 'en', about: { '@type': 'Thing', name: ind.fullName } }
     ],
     body
   });

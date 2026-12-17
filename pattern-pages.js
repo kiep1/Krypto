@@ -207,7 +207,7 @@ function patternPage(pattern) {
     path,
     title: `${pattern.title} | CandleTutor`,
     description: pattern.metaDescription,
-    scripts: ['/patterns-tools.min.js?v=20261206h'],
+    scripts: ['/patterns-tools.min.js?v=20261217b'],
     schema: [
       { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: pattern.title, description: pattern.metaDescription, inLanguage: 'en', isPartOf: { '@id': `${SITE_ORIGIN}/#website` }, breadcrumb: { '@id': `${url}#breadcrumb` }, primaryImageOfPage: { '@type': 'ImageObject', url: `${SITE_ORIGIN}/patterns/img/${pattern.slug}-shape.svg` } },
       breadcrumbSchema(url, crumbs),
@@ -317,7 +317,7 @@ function cheatSheetPage() {
       { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: 'Candlestick patterns cheat sheet', inLanguage: 'en', isPartOf: { '@id': `${SITE_ORIGIN}/#website` }, breadcrumb: { '@id': `${url}#breadcrumb` } },
       breadcrumbSchema(url, crumbs)
     ],
-    scripts: ['/patterns-tools.min.js?v=20261206h'],
+    scripts: ['/patterns-tools.min.js?v=20261217b'],
     body
   });
 }
@@ -358,7 +358,7 @@ function quizPage() {
       { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: 'Candlestick pattern quiz', inLanguage: 'en', isPartOf: { '@id': `${SITE_ORIGIN}/#website` }, breadcrumb: { '@id': `${url}#breadcrumb` } },
       breadcrumbSchema(url, crumbs)
     ],
-    scripts: ['/patterns-tools.min.js?v=20261206h'],
+    scripts: ['/patterns-tools.min.js?v=20261217b'],
     body
   });
 }
