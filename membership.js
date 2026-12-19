@@ -789,7 +789,7 @@ function registerRoutes(app) {
       let result;
       try { result = JSON.parse(req.body.result || ''); }
       catch { return res.status(400).json({ error: 'The analysis report could not be read. Please run the analysis again.' }); }
-      if (!result || typeof result !== 'object' || !(['BULLISH', 'BEARISH', 'NO_CLEAR_EDGE'].includes(result.scenario) || ['BUY', 'SELL', 'WAIT'].includes(result.signal)) || typeof result.analysis !== 'string') {
+      if (!result || typeof result !== 'object' || !(['BUY', 'SELL', 'WAIT', 'BULLISH', 'BEARISH', 'NO_CLEAR_EDGE'].includes(result.scenario) || ['BUY', 'SELL', 'WAIT'].includes(result.signal)) || typeof result.analysis !== 'string') {
         return res.status(400).json({ error: 'The analysis report is incomplete. Please run the analysis again.' });
       }
       const fields = {

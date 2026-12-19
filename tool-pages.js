@@ -22,7 +22,7 @@ function contactPage() {
         <li><strong>Corrections:</strong> if you spot an error in a guide or lesson, send the page address and what looks wrong. We review reported errors and update the page.</li>
       </ul>
       <h2>What we cannot help with</h2>
-      <p>CandleTutor is an educational service. We cannot give personal investment advice, tell you whether to buy or sell, or review your trades as a financial adviser would. Read <a href="/about">how CandleTutor works and what it does not claim</a>.</p>
+      <p>CandleTutor is an educational service. We cannot give personal investment advice or review your trades as a financial adviser would. Read <a href="/about">how CandleTutor works and what it does not claim</a>.</p>
       <p>Cancelling Premium: you can cancel from your <a href="/account">account page</a> at any time. Details are on the <a href="/pricing">pricing page</a>.</p>
     </div>
   </div>`;

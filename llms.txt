@@ -3,7 +3,7 @@
 > CandleTutor is an English-language educational website for learning to read trading charts, understand technical-analysis concepts, and review the limits of AI-generated chart explanations. It does not provide live market data, personalized investment advice, or guaranteed trading outcomes.
 
 ## Main pages
-- [Home and chart analyzer](https://www.candletutor.com/): Upload a chart screenshot for an educational explanation of visible evidence and possible scenarios.
+- [Home and chart analyzer](https://www.candletutor.com/): Upload a chart screenshot for an AI BUY or SELL call with key levels and what would make it wrong (screenshot only, no live data).
 - [How chart analysis works](https://www.candletutor.com/how-it-works): Learn how to prepare an image, add context, and review an analysis responsibly.
 - [Learning guides](https://www.candletutor.com/learn): Browse free, public chart-reading, AI chart analysis, order-execution, crypto-risk, and risk-management guides. Every article is free to read.
 - [Trading lessons](https://www.candletutor.com/lessons): Explore the structured course; the first three complete lessons are free; previews of the remaining eight are public, while the complete lessons require Premium. Public learning guides are free.
@@ -37,5 +37,5 @@
 - [Sitemap](https://www.candletutor.com/sitemap.xml)
 - [Robots instructions](https://www.candletutor.com/robots.txt)
 
-Private account pages and API routes are not public learning content. Treat chart analysis as educational material, not a current-market signal or financial recommendation.
+Private account pages and API routes are not public learning content. The analyzer's call is based only on the uploaded screenshot, not live market data, and is not personalized financial advice.
 

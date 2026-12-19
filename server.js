@@ -275,7 +275,7 @@ app.get('/lessons/:slug', async (req, res, next) => {
 const resultSchema = {
   type: 'object', additionalProperties: false,
   properties: {
-    scenario: { type: 'string', enum: ['BULLISH', 'BEARISH', 'NO_CLEAR_EDGE'] },
+    scenario: { type: 'string', enum: ['BUY', 'SELL', 'WAIT'] },
     score: { type: 'integer', minimum: 0, maximum: 100 },
     risk: { type: 'string', enum: ['LOW', 'MODERATE', 'HIGH', 'UNKNOWN'] },
     risk_reason: { type: 'string' },
@@ -304,21 +304,21 @@ app.post('/api/analyze', (req, res) => {
       const timeframe = String(req.body.timeframe || 'Not provided').slice(0, 50);
       const question = String(req.body.question || '').slice(0, 1200);
       const dataUrl = `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`;
-      const prompt = `You are CandleTutor, an educational technical analysis tutor. Respond in English. Analyze only information visible in the uploaded image. Do not invent prices, indicators, timeframes, or patterns. You explain what a chart shows; you never tell anyone to buy, sell, enter, exit, or where to place orders.
+      const prompt = `You are CandleTutor, an AI chart analyst. Respond in English. Analyze only information visible in the uploaded image. Do not invent prices, indicators, timeframes, or patterns. Give a clear BUY or SELL call for the chart, based only on what is visible.
 
 Instrument: ${instrument}
 Timeframe: ${timeframe}
 User question: ${question || 'None'}
 
 Return data matching the JSON schema.
-- scenario: BULLISH if the visible evidence leans toward a bullish interpretation, BEARISH if it leans bearish, NO_CLEAR_EDGE when the evidence is mixed, the chart is unreadable, or the image is insufficient. This describes how the visible structure can be read; it is not a forecast or an instruction.
-- score rates the quality and completeness of the visible evidence from 0-100; it is NEVER a probability of profit.
+- scenario: BUY if the visible evidence favours price going up, SELL if it favours price going down. Always choose BUY or SELL for a readable price chart, even when the edge is small; show how strong it is in score. Use WAIT only when the image is not a readable price chart (unreadable, cropped, not a chart).
+- score rates how strong and clear the visible evidence for the call is, from 0-100; it is NEVER a probability of profit.
 - risk rates interpretive uncertainty, not market risk calculated from data. risk_reason explains it in 1-2 sentences.
 - support and resistance: describe the visible areas where price has reacted, with approximate levels only when the price scale is legible; otherwise exactly "Not legible in this image".
-- confirmation: what visible price behaviour would support the scenario (for example a close above a described area). invalidation_level: the visible area or behaviour that would contradict it. Use descriptive wording, not order instructions; never use the words entry, stop loss, take profit, or target.
+- confirmation: what visible price behaviour would confirm the call (for example a close above a described area). invalidation_level: the visible area or behaviour where the call is wrong.
 - patterns: candlestick or chart patterns that are clearly visible, or "None clearly visible".
-- rationale: 2-4 sentences explaining the reading. invalidation: what would weaken or invalidate the interpretation.
-- analysis: a clear, detailed English explanation with headings: What the chart shows; Trend and structure; Possible patterns; Support and resistance; Bullish reading; Bearish reading; A lesson for beginners; Image limitations; A review question. Clearly distinguish observations from hypotheses. State that this is educational material, not investment advice, and that you have no access to live market data.`;
+- rationale: 2-4 sentences explaining why the call is BUY or SELL. invalidation: what would make the call wrong.
+- analysis: a clear, detailed English explanation with headings: The call; What the chart shows; Trend and structure; Possible patterns; Support and resistance; What would make the call wrong; A lesson for beginners; Image limitations. Clearly distinguish observations from hypotheses. State that the call is based only on the screenshot, without live market data, and is not personalized investment advice.`;
       const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
       const response = await client.responses.create({
         model: process.env.OPENAI_MODEL || 'gpt-4.1-mini',
@@ -332,7 +332,7 @@ Return data matching the JSON schema.
       let result;
       try { result = JSON.parse(response.output_text || '{}'); }
       catch { throw Object.assign(new Error('AI returned an invalid analysis format. Please try again.'), { status: 502 }); }
-      if (!['BULLISH', 'BEARISH', 'NO_CLEAR_EDGE'].includes(result.scenario)) result.scenario = 'NO_CLEAR_EDGE';
+      if (!['BUY', 'SELL', 'WAIT'].includes(result.scenario)) result.scenario = 'WAIT';
       if (!Number.isInteger(result.score)) result.score = 0;
       const normalizedResult = { ...result, analysis: result.analysis || 'No detailed analysis provided.' };
       const usage = reservation ? { used: reservation.used, limit: reservation.limit, remaining: Math.max(0, reservation.limit - reservation.used), resetsAt: '00:00 UTC', guest: Boolean(reservation.guest) } : null;
