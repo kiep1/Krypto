@@ -2384,10 +2384,3 @@ html, body { overflow-x: clip; }
 .calc-tool textarea { padding: 11px 12px; border: 1px solid #303b55; border-radius: 10px; background: rgba(8,12,22,.6); color: var(--text); font: 500 15px/1.5 var(--font); resize: vertical; min-width: 0; }
 .calc-tool textarea:focus { outline: 2px solid rgba(112,240,192,.5); outline-offset: 1px; }
 .prose .rr-result p { margin: 0; }
-
-/* Research: study callouts and results tables; footer guide links */
-.study-box .eyebrow { margin: 0 0 8px; }
-.study-table td { white-space: nowrap; }
-.study-table th small { color: var(--muted); font-weight: 400; }
-.table-note { font-size: 13px; color: var(--muted); }
-.footer-guides { margin-top: 4px; font-size: 12px; opacity: .85; }

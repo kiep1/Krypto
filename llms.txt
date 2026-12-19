@@ -16,7 +16,6 @@
 - [Chart patterns cheat sheet](https://www.candletutor.com/chart-patterns/cheat-sheet): Printable one-page summary of the chart patterns.
 - [Risk management](https://www.candletutor.com/learn/risk-management): Educational information about uncertainty and risk controls.
 - [How to read candlestick charts](https://www.candletutor.com/learn/how-to-read-candlestick-charts): Open, high, low, close, bodies and wicks explained for beginners, with a practice routine.
-- [Do candlestick patterns work? (original research)](https://www.candletutor.com/research/do-candlestick-patterns-work): Backtest of 19 candlestick patterns on 110,786 daily candles of 19 US stocks (2000–2026), each compared with days in the same trend context; none was a reliable signal on its own. Results CSV is CC BY 4.0.
 - [Candlestick pattern library](https://www.candletutor.com/patterns): 19 candlestick patterns with diagrams, chart examples, rules, confirmation and invalidation.
 - [Candlestick patterns cheat sheet](https://www.candletutor.com/patterns/cheat-sheet): Printable one-page summary of every pattern.
 - [Candlestick pattern quiz](https://www.candletutor.com/patterns/quiz): Identify patterns from diagrams.
