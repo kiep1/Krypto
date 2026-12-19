@@ -2384,3 +2384,10 @@ html, body { overflow-x: clip; }
 .calc-tool textarea { padding: 11px 12px; border: 1px solid #303b55; border-radius: 10px; background: rgba(8,12,22,.6); color: var(--text); font: 500 15px/1.5 var(--font); resize: vertical; min-width: 0; }
 .calc-tool textarea:focus { outline: 2px solid rgba(112,240,192,.5); outline-offset: 1px; }
 .prose .rr-result p { margin: 0; }
+
+/* Analyzer call colours */
+.signal-card.buy { border-color: rgba(112, 240, 192, .45); }
+.signal-card.buy .signal-word { color: var(--mint); }
+.signal-card.sell { border-color: rgba(255, 113, 139, .45); background: linear-gradient(135deg, rgba(255, 113, 139, .08), rgba(169, 155, 255, .035)); }
+.signal-card.sell .signal-word { color: var(--red); }
+.signal-card.wait .signal-word { color: var(--muted); }

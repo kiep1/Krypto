@@ -4,7 +4,7 @@
 const SITE_ORIGIN = 'https://www.candletutor.com';
 const CONTACT_EMAIL = 'candletutor@gmail.com';
 const OPERATOR_NAME = 'Hubert Kopczynski';
-const ASSET_VERSION = '20261217b';
+const ASSET_VERSION = '20261220a';
 
 const BRAND_SVG = '<svg viewBox="0 0 40 40" focusable="false"><path d="M20 7v26" stroke="#70f0c0" stroke-width="2" stroke-linecap="round"/><rect x="14" y="14" width="12" height="13" rx="2" fill="#70f0c0"/><path d="M16 18h8" stroke="#101626" stroke-width="1.5" stroke-linecap="round"/><path d="M20 5v2M20 33v2" stroke="#a99bff" stroke-width="2" stroke-linecap="round"/></svg>';
 

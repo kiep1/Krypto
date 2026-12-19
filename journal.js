@@ -16,7 +16,7 @@
         const date = document.createElement('p'); date.className = 'journal-date'; date.textContent = new Date(item.created_at).toLocaleString();
         const chart = document.createElement('img'); chart.src = `/api/journal/${encodeURIComponent(item.id)}/chart`; chart.alt = `Saved chart for ${item.instrument || 'analysis'}`; chart.loading = 'lazy';
         const details = document.createElement('details');
-        const summary = document.createElement('summary'); const labels = { BULLISH: 'Bullish reading', BEARISH: 'Bearish reading', NO_CLEAR_EDGE: 'No clear edge' }; summary.textContent = `${labels[item.result?.scenario] || item.result?.signal || 'Analysis'} report · ${item.timeframe || 'Timeframe not recorded'}`;
+        const summary = document.createElement('summary'); const labels = { BUY: 'BUY', SELL: 'SELL', WAIT: 'WAIT', BULLISH: 'Bullish reading', BEARISH: 'Bearish reading', NO_CLEAR_EDGE: 'No clear edge' }; summary.textContent = `${labels[item.result?.scenario] || item.result?.signal || 'Analysis'} report · ${item.timeframe || 'Timeframe not recorded'}`;
         const report = document.createElement('div'); report.className = 'journal-report prose';
         const explain = document.createElement('p'); explain.textContent = item.result?.analysis || 'No detailed analysis was saved.';
         const rationale = document.createElement('p'); rationale.textContent = item.result?.rationale ? `Rationale: ${item.result.rationale}` : '';

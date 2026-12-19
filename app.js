@@ -79,12 +79,12 @@
   dropzone.addEventListener('drop', (event) => setFile(event.dataTransfer?.files?.[0]));
 
   const SCENARIOS = {
-    BULLISH: { css: 'buy', label: 'Bullish reading' },
-    BEARISH: { css: 'sell', label: 'Bearish reading' },
-    NO_CLEAR_EDGE: { css: 'wait', label: 'No clear edge' }
+    BUY: { css: 'buy', label: 'BUY' },
+    SELL: { css: 'sell', label: 'SELL' },
+    WAIT: { css: 'wait', label: 'WAIT — chart not readable' }
   };
   function renderResult(data) {
-    const scenario = SCENARIOS[data.scenario] ? data.scenario : 'NO_CLEAR_EDGE';
+    const scenario = SCENARIOS[data.scenario] ? data.scenario : 'WAIT';
     const card = $('#signal-card');
     card.className = `signal-card ${SCENARIOS[scenario].css}`;
     $('#signal-word').textContent = SCENARIOS[scenario].label;
@@ -132,7 +132,7 @@
       }
       // Compatibility fallback if an older server returns only { analysis: "..." }.
       if (!payload.scenario && payload.analysis) {
-        payload = { scenario:'NO_CLEAR_EDGE', score:0, risk:'UNKNOWN', risk_reason:'The server did not return a structured assessment.', rationale:'The detailed explanation is shown below.', invalidation:'No structured data available.', analysis:payload.analysis };
+        payload = { scenario:'WAIT', score:0, risk:'UNKNOWN', risk_reason:'The server did not return a structured assessment.', rationale:'The detailed explanation is shown below.', invalidation:'No structured data available.', analysis:payload.analysis };
       }
       currentAnalysis = {
         file,
