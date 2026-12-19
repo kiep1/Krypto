@@ -4,7 +4,7 @@
 const SITE_ORIGIN = 'https://www.candletutor.com';
 const CONTACT_EMAIL = 'candletutor@gmail.com';
 const OPERATOR_NAME = 'Hubert Kopczynski';
-const ASSET_VERSION = '20261217b';
+const ASSET_VERSION = '20261219a';
 
 const BRAND_SVG = '<svg viewBox="0 0 40 40" focusable="false"><path d="M20 7v26" stroke="#70f0c0" stroke-width="2" stroke-linecap="round"/><rect x="14" y="14" width="12" height="13" rx="2" fill="#70f0c0"/><path d="M16 18h8" stroke="#101626" stroke-width="1.5" stroke-linecap="round"/><path d="M20 5v2M20 33v2" stroke="#a99bff" stroke-width="2" stroke-linecap="round"/></svg>';
 
@@ -52,6 +52,7 @@ function footer() {
   <nav class="footer-links" aria-label="Footer navigation">
     <a href="/about">About</a><a href="/how-it-works">How it works</a><a href="/learn">Learning guides</a><a href="/patterns">Candlestick patterns</a><a href="/chart-patterns">Chart patterns</a><a href="/indicators">Indicators</a><a href="/lessons">Trading lessons</a><a href="/faq">FAQ</a><a href="/pricing">Pricing</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/contact">Contact</a><a href="https://www.youtube.com/channel/UC15sDvU_KvpZoTeOSPEpgwg" rel="me noopener" target="_blank">YouTube</a><a href="https://www.tiktok.com/@candletutor.com" rel="me noopener" target="_blank">TikTok</a><a href="#" data-cookie-settings>Cookie settings</a>
   </nav>
+  <nav class="footer-links footer-guides" aria-label="Popular guides"><a href="/research/do-candlestick-patterns-work">Do candlestick patterns work?</a><a href="/learn/how-to-read-candlestick-charts">Read candlestick charts</a><a href="/learn/technical-analysis">Technical analysis basics</a><a href="/learn/support-and-resistance">Support and resistance</a><a href="/learn/moving-averages">Moving averages</a><a href="/learn/rsi-indicator">RSI indicator</a><a href="/learn/rsi-divergence-explained">RSI divergence</a><a href="/learn/risk-management">Risk management</a><a href="/learn/position-size-calculator">Position size calculator</a><a href="/learn/risk-reward-calculator">Risk/reward calculator</a><a href="/learn/order-types-explained">Order types</a><a href="/learn/paper-trading-for-beginners">Paper trading</a><a href="/learn/trading-journal-template">Trading journal template</a><a href="/learn/crypto-custody-risks">Crypto custody risks</a><a href="/learn/ai-chart-analysis">AI chart analysis</a></nav>
   <span>Built for learning, not promises of profit. · <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></span>
 </footer>`;
 }
