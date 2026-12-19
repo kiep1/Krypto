@@ -11,6 +11,7 @@ const { registerPatternRoutes, patternOfTheDaySection } = require('./pattern-pag
 const { registerChartPatternRoutes } = require('./chart-pattern-pages');
 const { registerToolRoutes } = require('./tool-pages');
 const { registerIndicatorRoutes } = require('./indicator-pages');
+const { registerResearchRoutes } = require('./research-pages');
 const { registerIndexNowKey, submitChangedUrls } = require('./indexnow');
 
 const app = express();
@@ -113,6 +114,7 @@ registerPatternRoutes(app);
 registerChartPatternRoutes(app);
 registerToolRoutes(app);
 registerIndicatorRoutes(app);
+registerResearchRoutes(app);
 app.get([...pageRoutes.keys()], (req, res, next) => {
   const route = req.path.replace(/\/+$/, '') || '/';
   const file = pageRoutes.get(route);

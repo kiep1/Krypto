@@ -3,9 +3,11 @@
 const { PATTERNS, PATTERN_BY_SLUG } = require('./patterns-data');
 const { SITE_ORIGIN, escapeHtml, breadcrumbSchema, breadcrumbs, renderPage, analyzerCta, embedBox } = require('./site-layout');
 const { videoBox, videoSchema } = require('./video-embeds');
+const { patternStudyBox, STUDY_PATH } = require('./research-pages');
 
 const PUBLISHED = '2026-12-06';
-const UPDATED_LABEL = 'December 6, 2026';
+const MODIFIED = '2026-12-19'; // added backtest results to every pattern page
+const UPDATED_LABEL = 'December 19, 2026';
 const META_LINE = `AI-assisted educational content · Reviewed for consistency · Not reviewed by an investment adviser · Updated ${UPDATED_LABEL}`;
 
 const CATEGORY_LABEL = { single: 'Single-candle pattern', double: 'Two-candle pattern', triple: 'Three-candle pattern' };
@@ -151,7 +153,7 @@ function patternPage(pattern) {
   const related = pattern.related.map((slug) => PATTERN_BY_SLUG.get(slug)).filter(Boolean);
   const crumbs = [{ name: 'Home', path: '/' }, { name: 'Candlestick patterns', path: '/patterns' }, { name: pattern.name, path }];
   const confirmNote = Number.isInteger(pattern.confirm) ? ' The dashed box marks the candle traders would watch for confirmation.' : '';
-  const toc = [['identify', `How to identify a ${pattern.name.toLowerCase()}`], ['meaning', 'What it shows'], ['example', 'Example on a chart'], ['confirmation', 'Confirmation'], ['failure', 'When it fails'], ['mistakes', 'Common mistakes'], ['related', 'Related patterns'], ['faq', 'FAQ']];
+  const toc = [['identify', `How to identify a ${pattern.name.toLowerCase()}`], ['meaning', 'What it shows'], ['example', 'Example on a chart'], ['confirmation', 'Confirmation'], ['failure', 'When it fails'], ['backtest', 'Backtest results'], ['mistakes', 'Common mistakes'], ['related', 'Related patterns'], ['faq', 'FAQ']];
   const body = `<div class="page-wrap">
     ${breadcrumbs(crumbs)}
     <header class="page-hero">
@@ -184,6 +186,7 @@ function patternPage(pattern) {
         <h2 id="failure">When the ${escapeHtml(pattern.name.toLowerCase())} fails</h2>
         <p>${escapeHtml(pattern.invalidation)}</p>
         <p>Deciding in advance what would prove the idea wrong is what turns a pattern into a plan. Use the <a href="/learn/risk-reward-calculator">risk/reward calculator</a> and the <a href="/learn/position-size-calculator">position size calculator</a> to see what that level means for risk.</p>
+        ${patternStudyBox(pattern.slug)}
         <h2 id="mistakes">Common mistakes</h2>
         <ul>${pattern.mistakes.map((mistake) => `<li>${escapeHtml(mistake)}</li>`).join('')}</ul>
         <h2 id="related">Related patterns</h2>
@@ -212,7 +215,7 @@ function patternPage(pattern) {
       { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: pattern.title, description: pattern.metaDescription, inLanguage: 'en', isPartOf: { '@id': `${SITE_ORIGIN}/#website` }, breadcrumb: { '@id': `${url}#breadcrumb` }, primaryImageOfPage: { '@type': 'ImageObject', url: `${SITE_ORIGIN}/patterns/img/${pattern.slug}-shape.svg` } },
       breadcrumbSchema(url, crumbs),
       ...videoSchema(pattern.slug),
-      { '@type': 'Article', headline: `${pattern.name} candlestick pattern`, description: pattern.metaDescription, mainEntityOfPage: url, image: [`${SITE_ORIGIN}/og-image.png`], datePublished: PUBLISHED, dateModified: PUBLISHED, author: { '@id': `${SITE_ORIGIN}/#organization` }, publisher: { '@id': `${SITE_ORIGIN}/#organization` }, inLanguage: 'en', about: { '@type': 'Thing', name: `${pattern.name} candlestick pattern` } }
+      { '@type': 'Article', headline: `${pattern.name} candlestick pattern`, description: pattern.metaDescription, mainEntityOfPage: url, image: [`${SITE_ORIGIN}/og-image.png`], datePublished: PUBLISHED, dateModified: MODIFIED, author: { '@id': `${SITE_ORIGIN}/#organization` }, publisher: { '@id': `${SITE_ORIGIN}/#organization` }, inLanguage: 'en', about: { '@type': 'Thing', name: `${pattern.name} candlestick pattern` } }
     ],
     body
   });
@@ -234,6 +237,7 @@ function hubPage() {
     </header>
     <div class="prose pattern-hub">
       <p>A candlestick pattern is a named arrangement of one to three candles. Each name is shorthand for a description of price behavior, such as “price fell, then recovered most of the move within the same period”. Treat every pattern as a <em>hypothesis</em>: it says something about how a period ended, and whether it matters depends on where it appears and what happens afterwards.</p>
+      <div class="callout study-box"><p class="eyebrow">NEW RESEARCH</p><p><strong>Do these patterns actually work?</strong> We tested all of them on 110,000+ daily candles of US stocks and compared each with ordinary days in the same trend. <a href="${STUDY_PATH}">Read the backtest results</a>.</p></div>
       ${sections}
       ${analyzerCta('Not sure which pattern you are looking at?', 'Upload a chart screenshot and the analyzer will describe the visible structure and any patterns it can identify, with what would confirm or contradict them.')}
       <h2 id="context">Why context matters more than the name</h2>
