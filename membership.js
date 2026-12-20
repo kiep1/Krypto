@@ -693,6 +693,45 @@ function registerRoutes(app) {
     } catch (error) { res.status(error.status || 500).json({ error: error.status ? error.message : 'Could not save your newsletter preference.' }); }
   });
 
+  // Site owner only: count email accounts still waiting for verification, and (POST) send each a fresh link.
+  // Used after fixing email delivery so people whose first link never arrived can finish signing up.
+  app.get('/api/admin/unverified', async (req, res) => {
+    try {
+      const user = requireAuth(req);
+      if (!isAdminUser(user)) return res.status(403).json({ error: 'Not allowed.' });
+      const { rows } = await pool.query(`SELECT COUNT(*)::int AS waiting, MIN(created_at)::date::text AS oldest, MAX(created_at)::date::text AS newest
+        FROM users WHERE email_verified_at IS NULL AND password_hash IS NOT NULL AND created_at >= NOW() - INTERVAL '90 days'`);
+      res.set('Cache-Control', 'private, no-store');
+      res.json(rows[0]);
+    } catch (error) { res.status(error.status || 500).json({ error: error.status ? error.message : 'Could not load the list.' }); }
+  });
+  app.post('/api/admin/resend-unverified', async (req, res) => {
+    try {
+      assertSameOrigin(req);
+      const user = requireAuth(req);
+      if (!isAdminUser(user)) return res.status(403).json({ error: 'Not allowed.' });
+      if (!emailDeliveryReady()) throw httpError(503, 'Email delivery is not configured.');
+      const { rows } = await pool.query(`SELECT * FROM users WHERE email_verified_at IS NULL AND password_hash IS NOT NULL
+        AND created_at >= NOW() - INTERVAL '90 days' ORDER BY created_at LIMIT 50`);
+      let sent = 0; const errors = [];
+      for (const target of rows) {
+        const { token, hash } = newEmailToken();
+        await pool.query(`INSERT INTO account_email_tokens (token_hash, user_id, purpose, checkout_after_verify, expires_at)
+          VALUES ($1, $2, 'verify', FALSE, NOW() + INTERVAL '24 hours')`, [hash, target.id]);
+        try {
+          await sendAccountEmail(target, token, 'verify', false);
+          await pool.query("DELETE FROM account_email_tokens WHERE user_id = $1 AND purpose = 'verify' AND token_hash <> $2", [target.id, hash]);
+          sent += 1;
+        } catch (error) {
+          await pool.query('DELETE FROM account_email_tokens WHERE token_hash = $1', [hash]);
+          errors.push(error.message);
+          console.error('Admin resend verification failed:', error.message);
+        }
+      }
+      res.json({ waiting: rows.length, sent, failed: errors.length, firstError: errors[0] || null });
+    } catch (error) { res.status(error.status || 500).json({ error: error.status ? error.message : 'Could not resend.' }); }
+  });
+
   // Funnel numbers for the site owner. Set ADMIN_EMAILS (comma-separated) in the hosting environment.
   app.get('/api/admin/stats', async (req, res) => {
     try {
