@@ -373,11 +373,17 @@ async function releaseUsage(table, userId) {
   catch (error) { console.error('Could not release usage reservation:', error.message); }
 }
 
+// Site owner accounts (ADMIN_EMAILS) get the Premium analysis allowance, e.g. for making demo videos.
+function isAdminUser(user) {
+  const admins = String(process.env.ADMIN_EMAILS || '').split(',').map((v) => v.trim().toLowerCase()).filter(Boolean);
+  return Boolean(user?.email) && admins.includes(String(user.email).toLowerCase());
+}
+
 async function reserveAnalysis(req) {
   if (!isEnabled()) throw httpError(503, 'Chart analysis is temporarily unavailable. Please try again shortly.', 'FEATURES_UNAVAILABLE');
   const user = requireAuth(req);
   const premium = premiumEnabled(user);
-  const limit = premium ? PREMIUM_ANALYSES_PER_DAY : FREE_ANALYSES_PER_DAY;
+  const limit = premium || isAdminUser(user) ? PREMIUM_ANALYSES_PER_DAY : FREE_ANALYSES_PER_DAY;
   const used = await reserveUsage('analysis_usage', user.id, limit);
   return { userId: user.id, limit, used, premium };
 }
@@ -441,7 +447,7 @@ async function saveAnalysis(userId, file, fields, result) {
 async function quotaStatus(user) {
   if (!isEnabled() || !user) return null;
   const premium = premiumEnabled(user);
-  const analysisLimit = premium ? PREMIUM_ANALYSES_PER_DAY : FREE_ANALYSES_PER_DAY;
+  const analysisLimit = premium || isAdminUser(user) ? PREMIUM_ANALYSES_PER_DAY : FREE_ANALYSES_PER_DAY;
   const tutorLimit = premium ? PREMIUM_TUTOR_QUESTIONS_PER_DAY : FREE_TUTOR_QUESTIONS_PER_DAY;
   const [analyses, questions] = await Promise.all([usageRow('analysis_usage', user.id), usageRow('lesson_usage', user.id)]);
   return { analyses: { used: analyses, limit: analysisLimit, remaining: Math.max(0, analysisLimit - analyses) }, lessonQuestions: { used: questions, limit: tutorLimit, remaining: Math.max(0, tutorLimit - questions) } };
