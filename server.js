@@ -101,6 +101,12 @@ function resolvePageFile(file) {
   return candidates.find((candidate) => fs.existsSync(candidate));
 }
 app.get('/index.html', (_req, res) => res.redirect(301, '/'));
+// Count landings from tracked links such as /start?ref=tiktok. Nothing is stored on the visitor's device.
+app.use((req, res, next) => {
+  const ref = cleanRef(req.query.ref);
+  if (ref && req.method === 'GET' && !req.path.startsWith('/api/') && !/\.[a-z0-9]+$/i.test(req.path) && req.accepts('html')) membership.trackEvent(`visit_ref_${ref}`);
+  next();
+});
 // The candlestick overview now lives in the pattern library.
 app.get(['/learn/candlestick-patterns', '/learn/candlestick-patterns/'], (_req, res) => res.redirect(301, '/patterns'));
 // Homepage: inject today's "pattern of the day" into the static template.
@@ -108,6 +114,16 @@ const HOME_TEMPLATE = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8'
 app.get('/', (_req, res) => {
   res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
   res.type('html').send(HOME_TEMPLATE.replace('<!--PATTERN_OF_THE_DAY-->', patternOfTheDaySection(new Date())));
+});
+// Phone-first landing for short-video traffic: the analyzer is the first thing on the page.
+const START_TEMPLATE = HOME_TEMPLATE
+  .replace('<body>', '<body class="start-mode">')
+  .replace('<meta name="viewport" content="width=device-width, initial-scale=1">', '<meta name="viewport" content="width=device-width, initial-scale=1">\n  <meta name="robots" content="noindex, follow">')
+  .replace('<h2>Your chart.<br><span>Deeper understanding.</span></h2>', '<h1 class="start-title">Drop a chart.<br><span>Get BUY or SELL in seconds.</span></h1>')
+  .replace('<!--PATTERN_OF_THE_DAY-->', '');
+app.get('/start', (_req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+  res.type('html').send(START_TEMPLATE);
 });
 registerPatternRoutes(app);
 registerChartPatternRoutes(app);
@@ -286,10 +302,50 @@ const resultSchema = {
     patterns: { type: 'string' },
     rationale: { type: 'string' },
     invalidation: { type: 'string' },
+    trade_plan: {
+      type: 'object', additionalProperties: false,
+      properties: {
+        levels_readable: { type: 'boolean' },
+        entry: { type: ['number', 'null'] },
+        entry_note: { type: 'string' },
+        stop_loss: { type: ['number', 'null'] },
+        take_profit_1: { type: ['number', 'null'] },
+        take_profit_2: { type: ['number', 'null'] },
+        plan_note: { type: 'string' }
+      },
+      required: ['levels_readable', 'entry', 'entry_note', 'stop_loss', 'take_profit_1', 'take_profit_2', 'plan_note']
+    },
     analysis: { type: 'string' }
   },
-  required: ['scenario','score','risk','risk_reason','support','resistance','confirmation','invalidation_level','patterns','rationale','invalidation','analysis']
+  required: ['scenario','score','risk','risk_reason','support','resistance','confirmation','invalidation_level','patterns','rationale','invalidation','trade_plan','analysis']
 };
+
+const cleanRef = (value) => String(value || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24);
+const STYLES = new Set(['Day trade (minutes to hours)', 'Swing (days to weeks)', 'Long-term (weeks to months)']);
+
+// Keep only a price plan whose numbers are consistent with the call; add risk-to-reward ratios.
+function normalizeTradePlan(result) {
+  const plan = result.trade_plan && typeof result.trade_plan === 'object' ? result.trade_plan : {};
+  const num = (v) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : null);
+  const out = {
+    levels_readable: Boolean(plan.levels_readable),
+    entry: num(plan.entry), stop_loss: num(plan.stop_loss), take_profit_1: num(plan.take_profit_1), take_profit_2: num(plan.take_profit_2),
+    entry_note: String(plan.entry_note || '').slice(0, 300), plan_note: String(plan.plan_note || '').slice(0, 400),
+    rr_1: null, rr_2: null
+  };
+  const clear = (note) => Object.assign(out, { levels_readable: false, entry: null, stop_loss: null, take_profit_1: null, take_profit_2: null, entry_note: '', plan_note: note });
+  if (result.scenario === 'WAIT') return clear(out.plan_note || 'No plan: the image is not a readable price chart.');
+  if (!out.levels_readable || !out.entry || !out.stop_loss || !out.take_profit_1) return clear(out.plan_note || 'No price plan: the price scale is not readable in this image.');
+  const up = result.scenario === 'BUY';
+  const ordered = up
+    ? out.stop_loss < out.entry && out.entry < out.take_profit_1 && (!out.take_profit_2 || out.take_profit_1 < out.take_profit_2)
+    : out.stop_loss > out.entry && out.entry > out.take_profit_1 && (!out.take_profit_2 || out.take_profit_1 > out.take_profit_2);
+  if (!ordered) return clear('No price plan: the levels read from the image were not consistent with the call.');
+  const risk = Math.abs(out.entry - out.stop_loss);
+  out.rr_1 = Math.round((Math.abs(out.take_profit_1 - out.entry) / risk) * 10) / 10;
+  out.rr_2 = out.take_profit_2 ? Math.round((Math.abs(out.take_profit_2 - out.entry) / risk) * 10) / 10 : null;
+  return out;
+}
 
 app.post('/api/analyze', (req, res) => {
   upload.single('chart')(req, res, async (err) => {
@@ -303,11 +359,14 @@ app.post('/api/analyze', (req, res) => {
       const instrument = String(req.body.instrument || 'Not provided').slice(0, 100);
       const timeframe = String(req.body.timeframe || 'Not provided').slice(0, 50);
       const question = String(req.body.question || '').slice(0, 1200);
+      const style = STYLES.has(String(req.body.style)) ? String(req.body.style) : 'Not provided';
+      const ref = cleanRef(req.body.ref);
       const dataUrl = `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`;
       const prompt = `You are CandleTutor, an AI chart analyst. Respond in English. Analyze only information visible in the uploaded image. Do not invent prices, indicators, timeframes, or patterns. Give a clear BUY or SELL call for the chart, based only on what is visible.
 
 Instrument: ${instrument}
 Timeframe: ${timeframe}
+Trading style: ${style}
 User question: ${question || 'None'}
 
 Return data matching the JSON schema.
@@ -318,6 +377,7 @@ Return data matching the JSON schema.
 - confirmation: what visible price behaviour would confirm the call (for example a close above a described area). invalidation_level: the visible area or behaviour where the call is wrong.
 - patterns: candlestick or chart patterns that are clearly visible, or "None clearly visible".
 - rationale: 2-4 sentences explaining why the call is BUY or SELL. invalidation: what would make the call wrong.
+- trade_plan: a price plan for the call. levels_readable is true only when the numbers on the price axis are legible and you can read the levels from them. When true: entry = the price near the last candle, or the confirmation level if the call needs confirmation first; stop_loss = just beyond the level where the call is wrong (below the support for BUY, above the resistance for SELL); take_profit_1 = the next visible level in the direction of the call; take_profit_2 = the following visible level, or null if none is visible. Use prices exactly as read from the axis, as plain numbers. Fit the distances to the trading style: day trade = nearest levels, swing = next significant levels, long-term = major structure; if the style is not provided, fit them to the timeframe. entry_note: one sentence on how to enter (for example "on a close above 64,200"). plan_note: one sentence on what to watch. When the price axis is not legible or scenario is WAIT: levels_readable false, all prices null, entry_note "" and plan_note says why there is no price plan.
 - analysis: a clear, detailed English explanation with headings: The call; What the chart shows; Trend and structure; Possible patterns; Support and resistance; What would make the call wrong; A lesson for beginners; Image limitations. Clearly distinguish observations from hypotheses. State that the call is based only on the screenshot, without live market data, and is not personalized investment advice.`;
       const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
       const response = await client.responses.create({
@@ -334,9 +394,10 @@ Return data matching the JSON schema.
       catch { throw Object.assign(new Error('AI returned an invalid analysis format. Please try again.'), { status: 502 }); }
       if (!['BUY', 'SELL', 'WAIT'].includes(result.scenario)) result.scenario = 'WAIT';
       if (!Number.isInteger(result.score)) result.score = 0;
-      const normalizedResult = { ...result, analysis: result.analysis || 'No detailed analysis provided.' };
+      const normalizedResult = { ...result, trade_plan: normalizeTradePlan(result), analysis: result.analysis || 'No detailed analysis provided.' };
       const usage = reservation ? { used: reservation.used, limit: reservation.limit, remaining: Math.max(0, reservation.limit - reservation.used), resetsAt: '00:00 UTC', guest: Boolean(reservation.guest) } : null;
       membership.trackEvent(reservation?.guest ? 'guest_analysis' : 'member_analysis');
+      if (ref) membership.trackEvent(`analysis_ref_${ref}`);
       reservation = null;
       res.setHeader('Cache-Control', 'private, no-store');
       res.json({ ...normalizedResult, usage });

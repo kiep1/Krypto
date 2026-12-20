@@ -19,7 +19,7 @@
   <meta name="twitter:description" content="Upload a trading-chart screenshot and get an AI BUY or SELL call with support, resistance and what would make it wrong. Learn from free guides. Based on the image only, no live data.">
   <meta name="twitter:image" content="https://www.candletutor.com/og-image.png">
   <link rel="icon" href="/favicon.png" sizes="192x192" type="image/png">
-  <link rel="stylesheet" href="/styles.min.css?v=20261220a">
+  <link rel="stylesheet" href="/styles.min.css?v=20261220b">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.candletutor.com/#organization","name":"CandleTutor","url":"https://www.candletutor.com/","sameAs":["https://www.youtube.com/channel/UC15sDvU_KvpZoTeOSPEpgwg","https://www.tiktok.com/@candletutor.com"],"logo":{"@type":"ImageObject","url":"https://www.candletutor.com/favicon.png"}},{"@type":"WebSite","@id":"https://www.candletutor.com/#website","name":"CandleTutor","alternateName":"Candle Tutor","url":"https://www.candletutor.com/","inLanguage":"en","publisher":{"@id":"https://www.candletutor.com/#organization"}},{"@type":"WebPage","@id":"https://www.candletutor.com/#webpage","name":"CandleTutor AI Chart Analyzer | Learn from Charts","url":"https://www.candletutor.com/","description":"Upload a trading-chart screenshot and get an AI BUY or SELL call with support, resistance and what would make it wrong. Learn from free guides. Based on the image only, no live data.","inLanguage":"en","isPartOf":{"@id":"https://www.candletutor.com/#website"}}]}</script>
 </head>
 <body>
@@ -144,6 +144,15 @@
             <option>1D</option><option>1W</option><option>1M</option>
           </select>
 
+          <label class="field-label" for="style">Trading style <span>optional</span></label>
+          <select id="style" name="style">
+            <option value="Not provided">Not sure</option>
+            <option value="Day trade (minutes to hours)">Day trade (minutes to hours)</option>
+            <option value="Swing (days to weeks)">Swing (days to weeks)</option>
+            <option value="Long-term (weeks to months)">Long-term (weeks to months)</option>
+          </select>
+          <input type="hidden" id="ref" name="ref" value="">
+
           <label class="field-label" for="chart-file">Chart screenshot <span>PNG / JPG / WEBP · max 8 MB</span></label>
           <label class="dropzone" id="dropzone" for="chart-file">
             <input id="chart-file" name="chart" type="file" accept="image/png,image/jpeg,image/webp" hidden>
@@ -153,6 +162,10 @@
             <span class="file-name" id="file-name">No file selected</span>
             <img id="image-preview" alt="Chart preview" hidden>
           </label>
+          <div class="camera-row">
+            <label class="button secondary camera-button" for="chart-camera">📷 Take a photo of a chart</label>
+            <input id="chart-camera" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden>
+          </div>
 
           <label class="field-label" for="question">What would you like to understand? <span>optional</span></label>
           <textarea id="question" name="question" rows="3" maxlength="1200" placeholder="E.g., how can I identify the invalidation level for this pattern?"></textarea>
@@ -175,7 +188,7 @@
           <h4>Your analysis starts here</h4>
           <p>Upload a chart to get a BUY or SELL call, how strong the evidence is, risk, and a detailed explanation.</p>
           <div class="empty-checks">
-            <span>✓ BUY or SELL call</span>
+            <span>✓ BUY or SELL call</span><span>✓ Entry, stop loss and targets when the price scale is readable</span>
             <span>✓ Visible support, resistance and patterns</span>
             <span>✓ What would confirm or contradict it</span>
           </div>
@@ -211,6 +224,18 @@
             </div>
           </div>
 
+          <div class="trade-plan" id="trade-plan" hidden>
+            <div class="levels-heading"><h4>Trade plan</h4><span>Read from the chart's price scale</span></div>
+            <div class="levels-grid plan-grid">
+              <div class="level-box"><span>ENTRY</span><strong id="plan-entry">—</strong><small id="plan-entry-note"></small></div>
+              <div class="level-box stop"><span>STOP LOSS</span><strong id="plan-stop">—</strong></div>
+              <div class="level-box target"><span>TAKE PROFIT 1</span><strong id="plan-tp1">—</strong><small id="plan-rr1"></small></div>
+              <div class="level-box target"><span>TAKE PROFIT 2</span><strong id="plan-tp2">—</strong><small id="plan-rr2"></small></div>
+            </div>
+            <p class="plan-note" id="plan-note"></p>
+          </div>
+          <p class="plan-note plan-missing" id="plan-missing" hidden></p>
+
           <div class="levels-heading"><h4>Key areas on the chart</h4><span>If the price scale is legible</span></div>
           <div class="levels-grid">
             <div class="level-box target"><span>VISIBLE SUPPORT</span><strong id="support-value">—</strong></div>
@@ -227,7 +252,8 @@
           </div>
 
           <div class="analysis-body" id="analysis-body"></div>
-          <div class="result-disclaimer">⚠️ The call is based only on your screenshot, without live market data. It is not personalized investment advice, and any trade can lose money.</div>
+          <div class="result-disclaimer">⚠️ The call and the price plan are based only on your screenshot, without live market data. They are not personalized investment advice, and any trade can lose money.</div>
+          <div class="share-row"><button class="button secondary" id="share-button" type="button">Share this call</button><span id="share-status" aria-live="polite"></span></div>
           <div class="guest-cta" id="guest-cta" hidden>
             <p class="eyebrow">YOUR FREE ANALYSIS</p>
             <h4>Want to keep going?</h4>
@@ -316,7 +342,7 @@
   <span>Built for learning, not promises of profit. · <a href="mailto:candletutor@gmail.com">candletutor@gmail.com</a></span>
 </footer>
 
-<script src="/app.min.js?v=20261220a" defer></script>
+<script src="/app.min.js?v=20261220b" defer></script>
 <script src="/member.min.js?v=20261206g" defer></script>
 <script src="/consent.min.js?v=20261217a" defer></script>
 </body>

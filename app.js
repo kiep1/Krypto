@@ -19,6 +19,17 @@
   const saveSignIn = $('#save-analysis-signin');
   const saveHelp = $('#analysis-save-help');
   const saveStatus = $('#save-analysis-status');
+  // Where the visitor came from (e.g. /start?ref=tiktok). Kept in the URL and links only, not stored on the device.
+  const acqRef = (new URLSearchParams(location.search).get('ref') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24)
+    || (document.body.classList.contains('start-mode') ? 'start' : '');
+  if (acqRef) {
+    const refInput = $('#ref'); if (refInput) refInput.value = acqRef;
+    document.querySelectorAll('a[href^="/account"]').forEach((link) => {
+      const url = new URL(link.getAttribute('href'), location.origin);
+      url.searchParams.set('ref', acqRef);
+      link.setAttribute('href', url.pathname + url.search);
+    });
+  }
 
   const setView = (view) => {
     empty.hidden = view !== 'empty';
@@ -74,6 +85,8 @@
     setView('error'); setStatus(needsAccount ? 'LIMIT REACHED' : 'ERROR', 'error');
   }
   fileInput.addEventListener('change', () => setFile(fileInput.files?.[0]));
+  const cameraInput = $('#chart-camera');
+  cameraInput?.addEventListener('change', () => { setFile(cameraInput.files?.[0]); window.ctTrack?.('camera_photo'); });
   ['dragenter','dragover'].forEach(type => dropzone.addEventListener(type, (event) => { event.preventDefault(); dropzone.classList.add('dragover'); }));
   ['dragleave','drop'].forEach(type => dropzone.addEventListener(type, (event) => { event.preventDefault(); dropzone.classList.remove('dragover'); }));
   dropzone.addEventListener('drop', (event) => setFile(event.dataTransfer?.files?.[0]));
@@ -100,8 +113,44 @@
     $('#patterns-value').textContent = data.patterns || 'None clearly visible';
     $('#invalidation-value').textContent = data.invalidation || 'No invalidation conditions provided.';
     $('#analysis-body').innerHTML = renderMarkdown(data.analysis || 'No detailed analysis provided.');
+    renderTradePlan(data.trade_plan);
+    const shareStatus = $('#share-status'); if (shareStatus) shareStatus.textContent = '';
     setView('content'); setStatus('ANALYSIS READY');
   }
+  const formatPrice = (value) => Number(value).toLocaleString('en-US', { maximumFractionDigits: value < 1 ? 6 : value < 100 ? 4 : 2 });
+  function renderTradePlan(plan) {
+    const box = $('#trade-plan');
+    const missing = $('#plan-missing');
+    if (!box || !missing) return;
+    const ok = plan && plan.levels_readable && plan.entry && plan.stop_loss && plan.take_profit_1;
+    box.hidden = !ok;
+    missing.hidden = Boolean(ok);
+    if (!ok) { missing.textContent = plan?.plan_note || 'No price plan: the price scale is not readable in this image.'; return; }
+    $('#plan-entry').textContent = formatPrice(plan.entry);
+    $('#plan-entry-note').textContent = plan.entry_note || '';
+    $('#plan-stop').textContent = formatPrice(plan.stop_loss);
+    $('#plan-tp1').textContent = formatPrice(plan.take_profit_1);
+    $('#plan-rr1').textContent = plan.rr_1 ? `Reward/risk ${plan.rr_1} : 1` : '';
+    $('#plan-tp2').textContent = plan.take_profit_2 ? formatPrice(plan.take_profit_2) : 'No second level visible';
+    $('#plan-rr2').textContent = plan.rr_2 ? `Reward/risk ${plan.rr_2} : 1` : '';
+    $('#plan-note').textContent = plan.plan_note || '';
+  }
+  // Share the call: native share sheet on phones, copy to clipboard elsewhere.
+  $('#share-button')?.addEventListener('click', async () => {
+    const result = currentAnalysis?.result;
+    const status = $('#share-status');
+    if (!result) return;
+    const label = SCENARIOS[result.scenario]?.label?.split(' ')[0] || 'WAIT';
+    const instrument = currentAnalysis.fields.instrument ? ` on ${currentAnalysis.fields.instrument}` : '';
+    const text = `CandleTutor AI says ${label}${instrument} (score ${result.score}/100). Check your own chart:`;
+    const url = `${location.origin}/start?ref=share`;
+    window.ctTrack?.('share_click', { scenario: result.scenario || '' });
+    try {
+      if (navigator.share) { await navigator.share({ title: 'CandleTutor AI call', text, url }); return; }
+      await navigator.clipboard.writeText(`${text} ${url}`);
+      if (status) status.textContent = 'Link copied';
+    } catch (error) { if (error?.name !== 'AbortError' && status) status.textContent = 'Could not share. Copy the address bar instead.'; }
+  });
   async function analyze() {
     const file = lastFile || fileInput.files?.[0];
     if (!file) { showError('Upload a chart image first.'); $('#chart-file').focus(); return; }
