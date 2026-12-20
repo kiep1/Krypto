@@ -2391,3 +2391,33 @@ html, body { overflow-x: clip; }
 .signal-card.sell { border-color: rgba(255, 113, 139, .45); background: linear-gradient(135deg, rgba(255, 113, 139, .08), rgba(169, 155, 255, .035)); }
 .signal-card.sell .signal-word { color: var(--red); }
 .signal-card.wait .signal-word { color: var(--muted); }
+
+/* Trade plan, camera, share */
+.level-box small { color: var(--muted); font-size: 11px; line-height: 1.45; }
+.plan-note { margin: 10px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.plan-missing { margin: 18px 0 0; padding: 12px 14px; border: 1px dashed #2c3851; border-radius: 10px; }
+.camera-row { display: none; margin: 10px 0 2px; }
+.camera-button { width: 100%; justify-content: center; }
+@media (pointer: coarse) { .camera-row { display: block; } }
+.share-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+.share-row span { color: var(--muted); font-size: 12px; }
+
+/* /start: phone-first landing for short-video traffic */
+.start-mode .hero,
+.start-mode .trust-strip,
+.start-mode .home-plan-banner,
+.start-mode .how-section,
+.start-mode .learn-section,
+.start-mode .resource-strip,
+.start-mode .pattern-of-day { display: none; }
+.start-mode .analyzer-section { padding-top: 28px; padding-bottom: 48px; }
+.start-mode .start-title { margin: 0; font-family: var(--display); font-size: clamp(30px, 7vw, 52px); line-height: 1.08; letter-spacing: -.03em; }
+.start-mode .start-title span { color: var(--mint); }
+.start-mode #analysis-form { display: flex; flex-direction: column; }
+.start-mode #analysis-form > * { order: 3; }
+.start-mode #analysis-form > label[for="chart-file"],
+.start-mode #analysis-form > .dropzone,
+.start-mode #analysis-form > .camera-row { order: 0; }
+.start-mode #analysis-form > .analyze-button { order: 1; margin-top: 14px; }
+.start-mode #analysis-form > .form-note { order: 2; margin-bottom: 26px; }
+@media (max-width: 760px) { .start-mode .section-heading { margin-bottom: 16px; } .start-mode .section-heading > p { display: none; } }

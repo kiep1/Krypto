@@ -202,6 +202,7 @@ async function initializeDatabase() {
       received_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
     ALTER TABLE users ADD COLUMN IF NOT EXISTS trial_ends_at TIMESTAMPTZ;
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS acq_ref TEXT;
     ALTER TABLE users ALTER COLUMN google_subject DROP NOT NULL;
     ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash TEXT;
     ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified_at TIMESTAMPTZ;
@@ -309,8 +310,9 @@ function configureAuthentication(app) {
       clientID: process.env.GOOGLE_CLIENT_ID,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET,
       callbackURL: callbackUrl,
-      state: true
-    }, async (_accessToken, _refreshToken, profile, done) => {
+      state: true,
+      passReqToCallback: true
+    }, async (req, _accessToken, _refreshToken, profile, done) => {
       try {
         const email = normalizeEmail(profile.emails?.[0]?.value);
         if (!email) return done(null, false, { message: 'Google did not provide an email address.' });
@@ -321,13 +323,14 @@ function configureAuthentication(app) {
             SET email = EXCLUDED.email, display_name = EXCLUDED.display_name,
               email_verified_at = COALESCE(users.email_verified_at, NOW()), updated_at = NOW()
           RETURNING *, (xmax = 0) AS inserted`, [profile.id, email, profile.displayName || email]);
-        if (rows[0]?.inserted) trackEvent('signup_google');
+        if (rows[0]?.inserted) { trackEvent('signup_google'); await recordSignupRef(rows[0].id, req.session?.acqRef); }
         done(null, rows[0]);
       } catch (error) { done(error); }
     }));
 
     app.get('/auth/google', (req, res, next) => {
       if (req.query.next === 'checkout') req.session.postLoginAction = 'checkout';
+      if (cleanRef(req.query.ref)) req.session.acqRef = cleanRef(req.query.ref);
       next();
     }, passport.authenticate('google', { scope: ['profile', 'email'], prompt: 'select_account' }));
     app.get('/auth/google/callback', passport.authenticate('google', { failureRedirect: '/account?login=failed' }), (req, res) => {
@@ -377,6 +380,14 @@ async function reserveAnalysis(req) {
   const limit = premium ? PREMIUM_ANALYSES_PER_DAY : FREE_ANALYSES_PER_DAY;
   const used = await reserveUsage('analysis_usage', user.id, limit);
   return { userId: user.id, limit, used, premium };
+}
+// Tracked-link source (e.g. ?ref=tiktok) carried in the URL, never in a cookie.
+const cleanRef = (value) => String(value || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24);
+async function recordSignupRef(userId, ref) {
+  if (!ref || !pool) return;
+  trackEvent(`signup_ref_${ref}`);
+  try { await pool.query('UPDATE users SET acq_ref = $1 WHERE id = $2 AND acq_ref IS NULL', [ref, userId]); }
+  catch (error) { console.error('Could not record signup source:', error.message); }
 }
 // Funnel counters: one row per day and event, no personal data.
 async function trackEvent(name) {
@@ -515,6 +526,8 @@ function registerRoutes(app) {
         INSERT INTO users (google_subject, email, display_name, password_hash, newsletter_opt_in, newsletter_opt_in_at)
         VALUES (NULL, $1, $2, $3, $4, CASE WHEN $4 THEN NOW() ELSE NULL END) RETURNING *`, [email, email.split('@')[0].slice(0, 80), passwordHash, newsletterOptIn]);
       trackEvent('signup_email');
+      const signupRef = cleanRef(req.body?.ref);
+      if (signupRef) { trackEvent(`signup_ref_${signupRef}`); await client.query('UPDATE users SET acq_ref = $1 WHERE id = $2', [signupRef, rows[0].id]); }
       const checkoutAfterVerify = req.body?.next === 'checkout';
       await client.query(`INSERT INTO account_email_tokens (token_hash, user_id, purpose, checkout_after_verify, expires_at)
         VALUES ($1, $2, 'verify', $3, NOW() + INTERVAL '24 hours')`, [hash, rows[0].id, checkoutAfterVerify]);
@@ -685,8 +698,13 @@ function registerRoutes(app) {
       const totals = {};
       rows.forEach((row) => { totals[row.name] = (totals[row.name] || 0) + row.count; });
       const users = await pool.query(`SELECT COUNT(*)::int AS total, COUNT(*) FILTER (WHERE subscription_status IN ('active','trialing'))::int AS premium FROM users`);
+      // Active = an account that ran analyses on at least 2 different days in the last 30 days.
+      const activeSql = `SELECT user_id FROM analysis_usage WHERE usage_date >= CURRENT_DATE - 29 AND used > 0 GROUP BY user_id HAVING COUNT(DISTINCT usage_date) >= 2`;
+      const active = await pool.query(`SELECT COUNT(*)::int AS active FROM (${activeSql}) a`);
+      const activeBySource = await pool.query(`SELECT COALESCE(u.acq_ref, '(none)') AS source, COUNT(*)::int AS active FROM (${activeSql}) a JOIN users u ON u.id = a.user_id GROUP BY 1 ORDER BY 2 DESC`);
+      const signupsBySource = await pool.query(`SELECT COALESCE(acq_ref, '(none)') AS source, COUNT(*)::int AS signups FROM users WHERE created_at >= NOW() - ($1::int * INTERVAL '1 day') GROUP BY 1 ORDER BY 2 DESC`, [days]);
       res.set('Cache-Control', 'private, no-store');
-      res.json({ days, totals, users: users.rows[0], daily: rows });
+      res.json({ days, activeUsers30d: active.rows[0].active, activeBySource: activeBySource.rows, signupsBySource: signupsBySource.rows, totals, users: users.rows[0], daily: rows });
     } catch (error) { res.status(error.status || 500).json({ error: error.status ? error.message : 'Could not load stats.' }); }
   });
 

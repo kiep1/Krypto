@@ -8,6 +8,8 @@
   };
   const setMessage = (value) => { message.textContent = value || ''; };
   const checkoutRequested = new URLSearchParams(location.search).get('checkout') === '1';
+  // Where the visitor came from (e.g. /start?ref=tiktok), passed along in the URL only.
+  const acqRef = (new URLSearchParams(location.search).get('ref') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24);
   async function post(url, method = 'POST', data = {}) {
     const response = await fetch(url, { method, credentials: 'same-origin', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: method === 'POST' ? JSON.stringify(data) : undefined, signal: AbortSignal.timeout(20_000) });
     let payload;
@@ -93,7 +95,7 @@
             setMessage(result.message); feedback.textContent = result.message; feedback.classList.add('is-success'); mode = 'login'; render(); return;
           }
           if (mode === 'register') {
-            const result = await post('/api/auth/local/register', 'POST', { email: emailValue, password, newsletterOptIn, next: checkoutRequested ? 'checkout' : '' });
+            const result = await post('/api/auth/local/register', 'POST', { email: emailValue, password, newsletterOptIn, next: checkoutRequested ? 'checkout' : '', ref: acqRef });
             window.ctTrack?.('sign_up', { method: 'email' });
             verificationMessage = result.emailSent === false
               ? `Your account was created, but the verification email was not sent. ${result.message} You can retry below after email delivery is fixed.`
@@ -229,7 +231,7 @@
         const text = document.createElement('p'); text.textContent = checkoutRequested ? 'Sign in or create an account. After verification, you will continue to secure Stripe checkout.' : 'Sign in to manage your plan, daily analysis allowance, and saved chart reports.';
         panel.append(heading, text);
         if (state.googleEnabled) {
-          const link = document.createElement('a'); link.className = 'button primary'; link.href = checkoutRequested ? '/auth/google?next=checkout' : '/auth/google'; link.textContent = checkoutRequested ? 'Continue with Google' : 'Continue with Google';
+          const link = document.createElement('a'); link.className = 'button primary'; link.href = `/auth/google?${new URLSearchParams({ ...(checkoutRequested ? { next: 'checkout' } : {}), ...(acqRef ? { ref: acqRef } : {}) })}`.replace(/\?$/, ''); link.textContent = checkoutRequested ? 'Continue with Google' : 'Continue with Google';
           panel.append(link);
         }
         if (state.googleEnabled) { const divider = document.createElement('p'); divider.className = 'auth-divider'; divider.textContent = 'or'; panel.append(divider); }
