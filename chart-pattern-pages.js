@@ -1,7 +1,7 @@
 'use strict';
 // Chart pattern library: /chart-patterns hub, one page per pattern, a printable cheat sheet and SVG diagrams.
 const { CHART_PATTERNS, CHART_PATTERN_BY_SLUG } = require('./chart-patterns-data');
-const { SITE_ORIGIN, escapeHtml, breadcrumbSchema, breadcrumbs, renderPage, analyzerCta, embedBox } = require('./site-layout');
+const { SITE_ORIGIN, escapeHtml, withArticle, breadcrumbSchema, breadcrumbs, renderPage, analyzerCta, embedBox } = require('./site-layout');
 const { videoBox, videoSchema } = require('./video-embeds');
 
 const PUBLISHED = '2026-12-06';
@@ -87,14 +87,14 @@ function patternPage(pattern) {
           <tr><th scope="row">Confirmed by</th><td>${escapeHtml(pattern.confirmation.split('. ')[0].replace(/\.$/, ''))}.</td></tr>
           <tr><th scope="row">Invalidated by</th><td>${escapeHtml(pattern.invalidation.split('. ')[0].replace(/\.$/, ''))}.</td></tr>
         </tbody></table></div>
-        <h2 id="identify">How to identify a ${escapeHtml(lower)}</h2>
+        <h2 id="identify">How to identify ${escapeHtml(withArticle(lower))}</h2>
         <ul>${pattern.rules.map((rule) => `<li>${escapeHtml(rule)}</li>`).join('')}</ul>
         ${videoBox(pattern.slug)}
         <h2 id="meaning">What the ${escapeHtml(lower)} shows</h2>
         <p>${escapeHtml(pattern.meaning)}</p>
         <p>Like every chart pattern, it is drawn by people after the fact. Where a swing “counts”, where exactly a line goes and when the pattern is “complete” all vary between analysts, so treat the name as a description of what price has done, not as a prediction.</p>
-        ${analyzerCta(`Think you see a ${lower} on your chart?`, 'Upload a screenshot and get an educational reading of what is visible: the structure, support and resistance, the patterns the AI can see, and what would confirm or contradict the idea.')}
-        <h2 id="confirmation">How traders confirm a ${escapeHtml(lower)}</h2>
+        ${analyzerCta(`Think you see ${withArticle(lower)} on your chart?`, 'Upload a screenshot and get an educational reading of what is visible: the structure, support and resistance, the patterns the AI can see, and what would confirm or contradict the idea.')}
+        <h2 id="confirmation">How traders confirm ${escapeHtml(withArticle(lower))}</h2>
         <p>${escapeHtml(pattern.confirmation)}</p>
         <p>Waiting for a candle to <em>close</em> beyond the line matters: intraday pokes through a level often reverse before the period ends. Read <a href="/learn/how-to-read-candlestick-charts">how to read candlestick charts</a> if closes and wicks are new to you, and the lesson on <a href="/lessons/support-resistance-zones">support and resistance as zones</a> for why levels are areas rather than exact prices.</p>
         <h2 id="target">Measured target</h2>
@@ -106,7 +106,7 @@ function patternPage(pattern) {
         <ul>${pattern.mistakes.map((m) => `<li>${escapeHtml(m)}</li>`).join('')}</ul>
         <h2 id="related">Related chart patterns</h2>
         <div class="pattern-grid pattern-grid-small">${related.map(card).join('')}</div>
-        <p>Smaller, one- to three-candle shapes often appear at the key points of a chart pattern — for example a <a href="/patterns/shooting-star">shooting star</a> at the right shoulder or a <a href="/patterns/bullish-engulfing">bullish engulfing</a> candle on a retest. See the <a href="/patterns">candlestick pattern library</a>, or keep the <a href="/chart-patterns/cheat-sheet">chart patterns cheat sheet</a> next to your screen.</p>
+        <p>Smaller, one- to three-candle shapes often appear at the key points of a chart pattern — for example a <a href="/patterns/shooting-star">shooting star</a> at the right shoulder, an <a href="/patterns/evening-star">evening star</a> at the second peak of a double top, or a <a href="/patterns/bullish-engulfing">bullish engulfing</a> candle on a retest. See the <a href="/patterns">candlestick pattern library</a>, or keep the <a href="/chart-patterns/cheat-sheet">chart patterns cheat sheet</a> next to your screen.</p>
         <h2 id="faq">Frequently asked questions</h2>
         ${pattern.faq.map((item) => `<h3>${escapeHtml(item.q)}</h3><p>${escapeHtml(item.a)}</p>`).join('')}
         <div class="callout warning"><p>This page is educational and is not investment advice. Chart patterns describe past price behavior; they do not guarantee what happens next, and any trade can lose money.</p></div>

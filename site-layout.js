@@ -12,6 +12,12 @@ function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
 }
 
+// "Evening Star" -> "an evening star", "Hammer" -> "a hammer".
+function withArticle(name) {
+  const lower = name.toLowerCase();
+  return `${/^[aeiou]/.test(lower) ? 'an' : 'a'} ${lower}`;
+}
+
 function jsonLd(data) {
   return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
 }
@@ -118,4 +124,4 @@ function embedBox(imageUrl, pageUrl, alt, width, height) {
   return `<details class="embed-box no-print"><summary>Use this diagram on your website or in your notes</summary><p>You are welcome to use this diagram for free, including on your blog, course or forum post, as long as you keep the credit link to CandleTutor. Copy the code below:</p><textarea readonly rows="4" aria-label="Embed code">${escapeHtml(code)}</textarea><button class="button secondary embed-copy" type="button">Copy embed code</button></details>`;
 }
 
-module.exports = { analyzerCta, embedBox, SITE_ORIGIN, CONTACT_EMAIL, OPERATOR_NAME, ASSET_VERSION, escapeHtml, jsonLd, breadcrumbSchema, breadcrumbs, header, footer, renderPage };
+module.exports = { analyzerCta, embedBox, SITE_ORIGIN, CONTACT_EMAIL, OPERATOR_NAME, ASSET_VERSION, escapeHtml, withArticle, jsonLd, breadcrumbSchema, breadcrumbs, header, footer, renderPage };

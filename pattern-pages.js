@@ -1,12 +1,14 @@
 'use strict';
 
 const { PATTERNS, PATTERN_BY_SLUG } = require('./patterns-data');
-const { SITE_ORIGIN, escapeHtml, breadcrumbSchema, breadcrumbs, renderPage, analyzerCta, embedBox } = require('./site-layout');
+const { SITE_ORIGIN, escapeHtml, withArticle, breadcrumbSchema, breadcrumbs, renderPage, analyzerCta, embedBox } = require('./site-layout');
 const { videoBox, videoSchema } = require('./video-embeds');
+const { DETAILS, FIGURES } = require('./pattern-details');
 
 const PUBLISHED = '2026-12-06';
 const UPDATED_LABEL = 'December 6, 2026';
-const META_LINE = `AI-assisted educational content · Reviewed for consistency · Not reviewed by an investment adviser · Updated ${UPDATED_LABEL}`;
+const metaLine = (updatedLabel) => `AI-assisted educational content · Reviewed for consistency · Not reviewed by an investment adviser · Updated ${updatedLabel}`;
+const META_LINE = metaLine(UPDATED_LABEL);
 
 const CATEGORY_LABEL = { single: 'Single-candle pattern', double: 'Two-candle pattern', triple: 'Three-candle pattern' };
 const CATEGORY_HEADING = { single: 'Single-candle patterns', double: 'Two-candle patterns', triple: 'Three-candle patterns' };
@@ -115,7 +117,42 @@ function shapeSvg(pattern) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${escapeHtml(label)}"><title>${escapeHtml(label)}</title><rect width="${width}" height="${height}" rx="18" fill="${COLORS.bg}"/>${candleShapes(candles, toX, toY, 34, { wick: 3 })}${notes}</svg>`;
 }
 
+// The context example with labelled horizontal price levels (extra figure from pattern-details.js).
+function levelsSvg(figure) {
+  const pattern = PATTERN_BY_SLUG.get(figure.source);
+  const candles = pattern.candles;
+  const step = 58;
+  const plot = 46 + candles.length * step;
+  const width = plot + 200;
+  const height = 320;
+  const toY = scale(candles, 30, 280);
+  const toX = (index) => 46 + index * step;
+  const first = Math.min(...pattern.pattern);
+  const last = Math.max(...pattern.pattern);
+  const numbers = pattern.pattern.map((index, position) => `<text x="${fmt(toX(index))}" y="${height - 28}" fill="${COLORS.text}" font-size="13" font-weight="700" text-anchor="middle" font-family="Arial, sans-serif">${position + 1}</text>`).join('');
+  const lines = figure.levels.map((level) => {
+    const y = toY(level.price);
+    return `<line x1="${fmt(toX(first) - 20)}" y1="${fmt(y)}" x2="${plot}" y2="${fmt(y)}" stroke="${COLORS[level.color]}" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${plot + 8}" y="${fmt(y + 4)}" fill="${COLORS[level.color]}" font-size="13" font-family="Arial, sans-serif">${escapeHtml(level.label)}</text>`;
+  }).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${escapeHtml(figure.name)}"><title>${escapeHtml(figure.name)}</title><rect width="${width}" height="${height}" rx="18" fill="${COLORS.bg}"/>${candleShapes(candles, toX, toY, 22, { dim: (i) => i < first || i > last })}${lines}${numbers}<text x="20" y="${height - 10}" fill="#4d5a76" font-size="10" font-family="Arial, sans-serif">candletutor.com · illustrative example, not market data</text></svg>`;
+}
+
 const SVG_CACHE = new Map();
+function figureSvg(key) {
+  const figure = FIGURES.get(key);
+  if (!figure) return null;
+  const cacheKey = `figure:${key}`;
+  if (!SVG_CACHE.has(cacheKey)) SVG_CACHE.set(cacheKey, figure.type === 'shape' ? shapeSvg(figure) : levelsSvg(figure));
+  return SVG_CACHE.get(cacheKey);
+}
+
+function figureTag(key, caption) {
+  const figure = FIGURES.get(key);
+  const svg = figureSvg(key);
+  const alt = figure.type === 'shape' ? `${figure.name} candlestick pattern diagram` : figure.name;
+  return `<figure class="pattern-figure"><img src="/patterns/img/${key}${figure.type === 'shape' ? '-shape' : ''}.svg" width="${svg.match(/width="(\d+)"/)[1]}" height="${svg.match(/height="(\d+)"/)[1]}" alt="${escapeHtml(alt)}" loading="lazy"><figcaption>${escapeHtml(caption)}</figcaption></figure>`;
+}
+
 function patternSvg(slug, variant) {
   const key = `${slug}:${variant}`;
   if (!SVG_CACHE.has(key)) {
@@ -151,14 +188,18 @@ function patternPage(pattern) {
   const related = pattern.related.map((slug) => PATTERN_BY_SLUG.get(slug)).filter(Boolean);
   const crumbs = [{ name: 'Home', path: '/' }, { name: 'Candlestick patterns', path: '/patterns' }, { name: pattern.name, path }];
   const confirmNote = Number.isInteger(pattern.confirm) ? ' The dashed box marks the candle traders would watch for confirmation.' : '';
-  const toc = [['identify', `How to identify a ${pattern.name.toLowerCase()}`], ['meaning', 'What it shows'], ['example', 'Example on a chart'], ['confirmation', 'Confirmation'], ['failure', 'When it fails'], ['mistakes', 'Common mistakes'], ['related', 'Related patterns'], ['faq', 'FAQ']];
+  const toc = [['identify', `How to identify ${withArticle(pattern.name)}`], ['meaning', 'What it shows'], ['example', 'Example on a chart'], ['confirmation', 'Confirmation'], ['failure', 'When it fails'], ['mistakes', 'Common mistakes'], ['related', 'Related patterns'], ['faq', 'FAQ']];
+  const detail = DETAILS[pattern.slug] || {};
+  for (const [id, text, after] of detail.toc || []) toc.splice(toc.findIndex(([existing]) => existing === after) + 1, 0, [id, text]);
+  const slot = (name) => (detail[name] ? detail[name]({ figure: figureTag }) : '');
+  const updated = detail.updated || PUBLISHED;
   const body = `<div class="page-wrap">
     ${breadcrumbs(crumbs)}
     <header class="page-hero">
       <p class="page-label">${escapeHtml(CATEGORY_LABEL[pattern.category].toUpperCase())} · ${escapeHtml(BIAS_LABEL[pattern.bias].toUpperCase())}</p>
       <h1>${escapeHtml(pattern.name)} candlestick pattern</h1>
       <p class="lede">${escapeHtml(pattern.intro)}</p>
-      <p class="article-meta">${META_LINE}</p>
+      <p class="article-meta">${detail.updatedLabel ? metaLine(detail.updatedLabel) : META_LINE}</p>
     </header>
     <div class="page-layout">
       <article class="prose">
@@ -170,20 +211,24 @@ function patternPage(pattern) {
           <tr><th scope="row">Appears after</th><td>${APPEARS_AFTER[pattern.bias]}</td></tr>
           <tr><th scope="row">Key rule</th><td>${escapeHtml(SHORT[pattern.slug])}</td></tr>
         </tbody></table></div>
-        <h2 id="identify">How to identify a ${escapeHtml(pattern.name.toLowerCase())}</h2>
+        <h2 id="identify">How to identify ${escapeHtml(withArticle(pattern.name))}</h2>
         <ul>${pattern.rules.map((rule) => `<li>${escapeHtml(rule)}</li>`).join('')}</ul>
+        ${slot('afterRules')}
         ${videoBox(pattern.slug)}
         <h2 id="meaning">What the ${escapeHtml(pattern.name.toLowerCase())} shows</h2>
         <p>${escapeHtml(pattern.meaning)}</p>
+        ${slot('afterMeaning')}
         <h2 id="example">${escapeHtml(pattern.name)} example on a chart</h2>
         <figure class="pattern-figure">${imgTag(pattern, 'context', 'loading="lazy"')}<figcaption>An illustrative ${escapeHtml(pattern.name.toLowerCase())} in context. Earlier candles are dimmed; the highlighted area is the pattern.${confirmNote}</figcaption></figure>
         <p>Read the example from left to right: first the move that came before, then the pattern, then what happened next. The same shape in a different location can mean something different, so always describe the context before naming the pattern. If you are new to candles, start with <a href="/learn/how-to-read-candlestick-charts">how to read candlestick charts</a>.</p>
-        ${analyzerCta(`Think you see a ${pattern.name.toLowerCase()} on your chart?`, `Upload a screenshot and get an educational reading of what is visible: the trend before it, support and resistance, the patterns the AI can see, and what would confirm or contradict the idea.`)}
-        <h2 id="confirmation">How traders confirm a ${escapeHtml(pattern.name.toLowerCase())}</h2>
+        ${slot('afterExample')}
+        ${analyzerCta(`Think you see ${withArticle(pattern.name)} on your chart?`, `Upload a screenshot and get an educational reading of what is visible: the trend before it, support and resistance, the patterns the AI can see, and what would confirm or contradict the idea.`)}
+        <h2 id="confirmation">How traders confirm ${escapeHtml(withArticle(pattern.name))}</h2>
         <p>${escapeHtml(pattern.confirmation)}</p>
         <h2 id="failure">When the ${escapeHtml(pattern.name.toLowerCase())} fails</h2>
         <p>${escapeHtml(pattern.invalidation)}</p>
         <p>Deciding in advance what would prove the idea wrong is what turns a pattern into a plan. Use the <a href="/learn/risk-reward-calculator">risk/reward calculator</a> and the <a href="/learn/position-size-calculator">position size calculator</a> to see what that level means for risk.</p>
+        ${slot('afterFailure')}
         <h2 id="mistakes">Common mistakes</h2>
         <ul>${pattern.mistakes.map((mistake) => `<li>${escapeHtml(mistake)}</li>`).join('')}</ul>
         <h2 id="related">Related patterns</h2>
@@ -212,7 +257,7 @@ function patternPage(pattern) {
       { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: pattern.title, description: pattern.metaDescription, inLanguage: 'en', isPartOf: { '@id': `${SITE_ORIGIN}/#website` }, breadcrumb: { '@id': `${url}#breadcrumb` }, primaryImageOfPage: { '@type': 'ImageObject', url: `${SITE_ORIGIN}/patterns/img/${pattern.slug}-shape.svg` } },
       breadcrumbSchema(url, crumbs),
       ...videoSchema(pattern.slug),
-      { '@type': 'Article', headline: `${pattern.name} candlestick pattern`, description: pattern.metaDescription, mainEntityOfPage: url, image: [`${SITE_ORIGIN}/og-image.png`], datePublished: PUBLISHED, dateModified: PUBLISHED, author: { '@id': `${SITE_ORIGIN}/#organization` }, publisher: { '@id': `${SITE_ORIGIN}/#organization` }, inLanguage: 'en', about: { '@type': 'Thing', name: `${pattern.name} candlestick pattern` } }
+      { '@type': 'Article', headline: `${pattern.name} candlestick pattern`, description: pattern.metaDescription, mainEntityOfPage: url, image: [`${SITE_ORIGIN}/og-image.png`], datePublished: PUBLISHED, dateModified: updated, author: { '@id': `${SITE_ORIGIN}/#organization` }, publisher: { '@id': `${SITE_ORIGIN}/#organization` }, inLanguage: 'en', about: { '@type': 'Thing', name: `${pattern.name} candlestick pattern` } }
     ],
     body
   });
@@ -396,9 +441,12 @@ function registerPatternRoutes(app) {
   app.get('/patterns/quiz', (_req, res) => { res.set('Cache-Control', 'public, max-age=300'); res.type('html').send(cached('quiz', quizPage)); });
   app.get('/patterns/img/:file', (req, res, next) => {
     const match = /^([a-z-]+?)(-shape)?\.svg$/.exec(req.params.file);
-    if (!match || !PATTERN_BY_SLUG.has(match[1])) return next();
+    if (!match) return next();
+    const extra = FIGURES.get(match[1]);
+    const svg = extra ? ((extra.type === 'shape') === Boolean(match[2]) ? figureSvg(match[1]) : null) : patternSvg(match[1], match[2] ? 'shape' : 'context');
+    if (!svg) return next();
     res.set({ 'Content-Type': 'image/svg+xml; charset=utf-8', 'Cache-Control': 'public, max-age=604800' });
-    res.send(patternSvg(match[1], match[2] ? 'shape' : 'context'));
+    res.send(svg);
   });
   app.get('/patterns/:slug', (req, res, next) => {
     const pattern = PATTERN_BY_SLUG.get(req.params.slug);
