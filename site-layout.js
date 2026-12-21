@@ -4,7 +4,7 @@
 const SITE_ORIGIN = 'https://www.candletutor.com';
 const CONTACT_EMAIL = 'candletutor@gmail.com';
 const OPERATOR_NAME = 'Hubert Kopczynski';
-const ASSET_VERSION = '20261220b';
+const ASSET_VERSION = '20261221a';
 
 const BRAND_SVG = '<svg viewBox="0 0 40 40" focusable="false"><path d="M20 7v26" stroke="#70f0c0" stroke-width="2" stroke-linecap="round"/><rect x="14" y="14" width="12" height="13" rx="2" fill="#70f0c0"/><path d="M16 18h8" stroke="#101626" stroke-width="1.5" stroke-linecap="round"/><path d="M20 5v2M20 33v2" stroke="#a99bff" stroke-width="2" stroke-linecap="round"/></svg>';
 
@@ -118,6 +118,25 @@ function analyzerCta(heading, text) {
 }
 
 // "Use this diagram" box: a copyable snippet that embeds our diagram with a credit link back to the page.
+// Free PDF downloads built by scripts/build-pdfs.py.
+const PDF_INFO = (() => { try { return JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, 'downloads', 'pdfs.json'), 'utf8')); } catch { return {}; } })();
+
+function pdfDownload(file) {
+  const info = PDF_INFO[file] || {};
+  return { url: `/downloads/${file}`, pages: info.pages, kb: info.kb, preview: info.preview && `/img/${info.preview}`, width: info.width, height: info.height };
+}
+
+// "Free PDF" box with a preview of two pages and what is inside.
+function pdfBox(file, title, items) {
+  const pdf = pdfDownload(file);
+  const size = [pdf.pages && `${pdf.pages} pages`, pdf.kb && (pdf.kb < 1000 ? `${pdf.kb} KB` : `${(pdf.kb / 1024).toFixed(1)} MB`)].filter(Boolean).join(' · ');
+  return `<section class="pdf-box no-print" aria-labelledby="pdf-title">
+      ${pdf.preview ? `<a href="${pdf.url}" data-track="pdf_download"><img src="${pdf.preview}" width="${pdf.width}" height="${pdf.height}" alt="${escapeHtml(title)}: two sample pages"></a>` : ''}
+      <div><p class="eyebrow">FREE PDF · NO EMAIL NEEDED</p><h2 id="pdf-title">${escapeHtml(title)}</h2><ul>${items.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>
+      <a class="button primary" href="${pdf.url}" data-track="pdf_download">Download the PDF${size ? ` <small>(${size})</small>` : ''}</a></div>
+    </section>`;
+}
+
 // The credit uses the brand name only: Google treats keyword-rich links in distributed embeds as link spam.
 function embedCode(imageUrl, pageUrl, alt, width, height) {
   const scaledH = Math.round((height / width) * Math.min(width, 600));
@@ -129,4 +148,4 @@ function embedBox(imageUrl, pageUrl, alt, width, height) {
   return `<details class="embed-box no-print"><summary>Use this diagram on your website or in your notes</summary><p>You are welcome to use this diagram for free, including on your blog, course or forum post, as long as you credit CandleTutor with a link (you can mark it as nofollow). Copy the code below, or <a href="/free-resources">download all diagrams</a>:</p><textarea readonly rows="4" aria-label="Embed code">${escapeHtml(code)}</textarea><button class="button secondary embed-copy" type="button">Copy embed code</button></details>`;
 }
 
-module.exports = { analyzerCta, embedBox, embedCode, SITE_ORIGIN, CONTACT_EMAIL, OPERATOR_NAME, ASSET_VERSION, escapeHtml, withArticle, jsonLd, breadcrumbSchema, breadcrumbs, header, footer, renderPage };
+module.exports = { analyzerCta, embedBox, embedCode, pdfBox, pdfDownload, SITE_ORIGIN, CONTACT_EMAIL, OPERATOR_NAME, ASSET_VERSION, escapeHtml, withArticle, jsonLd, breadcrumbSchema, breadcrumbs, header, footer, renderPage };

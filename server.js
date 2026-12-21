@@ -163,11 +163,15 @@ app.get('/fonts/:file', (req, res, next) => {
 });
 // Diagrams and short videos used in the guides and on pattern pages.
 app.get('/img/:file', (req, res, next) => {
-  if (!/^[a-z0-9-]+\.svg$/.test(req.params.file)) return next();
+  if (!/^[a-z0-9-]+\.(svg|jpg)$/.test(req.params.file)) return next();
   res.sendFile(path.join(__dirname, 'img', req.params.file), { maxAge: '7d' }, (err) => { if (err) next(); });
 });
 app.get('/downloads/:file', (req, res, next) => {
-  if (!/^[a-z0-9-]+\.(xlsx|zip)$/.test(req.params.file)) return next();
+  if (!/^[a-z0-9-]+\.(xlsx|zip|pdf)$/.test(req.params.file)) return next();
+  // PDFs open in the browser (and can be indexed); other files download.
+  if (req.params.file.endsWith('.pdf')) {
+    return res.sendFile(path.join(__dirname, 'downloads', req.params.file), { maxAge: '1d', headers: { 'Content-Disposition': `inline; filename="${req.params.file}"` } }, (err) => { if (err && !res.headersSent) next(); });
+  }
   res.download(path.join(__dirname, 'downloads', req.params.file), { maxAge: '1d' }, (err) => { if (err && !res.headersSent) next(); });
 });
 app.get('/videos/:file', (req, res, next) => {

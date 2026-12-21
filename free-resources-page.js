@@ -37,8 +37,8 @@ function freeResourcesPage() {
       <p>You can add <code>rel="nofollow"</code> to the link if your site’s policy calls for it.</p>
       <h2 id="teaching">For lessons, clubs and self-study</h2>
       <div class="card-grid">
-        ${card('/patterns/cheat-sheet', 'PRINTABLE', 'Candlestick patterns cheat sheet', `All ${PATTERNS.length} patterns with their key rule. Print it or save it as a PDF.`)}
-        ${card('/chart-patterns/cheat-sheet', 'PRINTABLE', 'Chart patterns cheat sheet', `${CHART_PATTERNS.length} patterns with what confirms each one.`)}
+        ${card('/patterns/cheat-sheet', 'FREE PDF', 'Candlestick patterns cheat sheet', `All ${PATTERNS.length} patterns on one page, plus a card for each one. Download the PDF or print it.`)}
+        ${card('/chart-patterns/cheat-sheet', 'FREE PDF', 'Chart patterns cheat sheet', `${CHART_PATTERNS.length} patterns with the lines to draw and what confirms each one, as a PDF.`)}
         ${card('/patterns/quiz', 'PRACTICE', 'Candlestick pattern quiz', 'Ten diagrams per round, on their own or in context, with instant feedback. No account needed.')}
         ${card('/learn/trading-journal-template', 'SPREADSHEET', 'Trading journal template', 'An Excel and Google Sheets file that calculates R multiples, win rate and expectancy.')}
         ${card('/learn/position-size-calculator', 'CALCULATOR', 'Position size calculator', 'Turns a risk limit and a stop into a position size.')}
