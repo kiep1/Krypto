@@ -9,6 +9,7 @@ const { LESSON_BY_SLUG, LESSONS } = require('./lessons');
 const membership = require('./membership');
 const { registerPatternRoutes, patternOfTheDaySection } = require('./pattern-pages');
 const { registerChartPatternRoutes } = require('./chart-pattern-pages');
+const { registerFreeResourcesRoute } = require('./free-resources-page');
 const { registerToolRoutes } = require('./tool-pages');
 const { registerIndicatorRoutes } = require('./indicator-pages');
 const { registerIndexNowKey, submitChangedUrls } = require('./indexnow');
@@ -127,6 +128,7 @@ app.get('/start', (_req, res) => {
 });
 registerPatternRoutes(app);
 registerChartPatternRoutes(app);
+registerFreeResourcesRoute(app);
 registerToolRoutes(app);
 registerIndicatorRoutes(app);
 app.get([...pageRoutes.keys()], (req, res, next) => {
@@ -165,7 +167,7 @@ app.get('/img/:file', (req, res, next) => {
   res.sendFile(path.join(__dirname, 'img', req.params.file), { maxAge: '7d' }, (err) => { if (err) next(); });
 });
 app.get('/downloads/:file', (req, res, next) => {
-  if (!/^[a-z0-9-]+\.xlsx$/.test(req.params.file)) return next();
+  if (!/^[a-z0-9-]+\.(xlsx|zip)$/.test(req.params.file)) return next();
   res.download(path.join(__dirname, 'downloads', req.params.file), { maxAge: '1d' }, (err) => { if (err && !res.headersSent) next(); });
 });
 app.get('/videos/:file', (req, res, next) => {
