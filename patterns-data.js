@@ -557,15 +557,15 @@ const PATTERNS = [
     bias: 'bearish',
     keyword: 'evening star candlestick pattern',
     title: 'Evening Star Candlestick Pattern: Meaning, Rules and Example',
-    metaDescription: 'An evening star is a three-candle bearish reversal pattern: a large up candle, a small star, and a large down candle. Learn the rules, an example and how it fails.',
-    intro: 'An evening star is a three-candle pattern that appears after an advance. A large up candle is followed by a small-bodied star, and then by a large down candle that closes well into the first candle’s body.',
+    metaDescription: 'An evening star is a three-candle bearish reversal pattern. See the rules, the evening doji star, a price example and how it differs from a shooting star.',
+    intro: 'An evening star is a three-candle bearish reversal pattern that appears after an advance. A large up candle is followed by a small-bodied candle (the “star”), and then by a large down candle that closes below the middle of the first candle’s body.',
     rules: [
       'It forms after a visible rise.',
       'Candle 1 is a large bullish candle.',
       'Candle 2 has a small body and often trades above candle 1’s close; it can be a doji or spinning top.',
       'Candle 3 is a large bearish candle that closes below the midpoint of candle 1’s body.'
     ],
-    meaning: 'The sequence shows strong buying, then a period where buying stalls, then strong selling. It is the bearish mirror image of the morning star.',
+    meaning: 'The sequence shows strong buying, then a period where buying stalls, then strong selling. At the close of the third candle, anyone who bought in the upper half of candle 1 is holding a loss. It is the bearish mirror image of the morning star.',
     confirmation: 'The third candle provides the main confirmation. Some traders also wait for a close below candle 1’s open or for the next candle to stay below the star’s low.',
     invalidation: 'A close above the star’s high shows the advance resuming, and the evening star has failed.',
     mistakes: [
@@ -575,8 +575,11 @@ const PATTERNS = [
     ],
     related: ['morning-star', 'bearish-engulfing', 'shooting-star'],
     faq: [
-      { q: 'Is an evening star bearish?', a: 'Yes. It is read as a potential bearish reversal after an advance. Location and what follows still matter.' },
-      { q: 'What is an evening doji star?', a: 'An evening star whose middle candle is a doji.' },
+      { q: 'Is an evening star bullish or bearish?', a: 'Bearish. It is read as a potential reversal lower after an advance. Location and what follows still matter.' },
+      { q: 'What is the difference between an evening star and a shooting star?', a: 'An evening star is three candles; a shooting star is one candle with a long upper wick. A shooting star can be the middle candle of an evening star if a large down candle follows it.' },
+      { q: 'How reliable is the evening star pattern?', a: 'It is not reliable on its own. Success rates you see quoted depend on the market, the timeframe and how the pattern was defined, so they rarely carry over to another chart. Judge it by its location, the third candle and the risk to the star’s high.' },
+      { q: 'What timeframe is best for an evening star?', a: 'Daily and weekly charts summarize more trading and tend to be less noisy than intraday charts. The rules are the same on every timeframe.' },
+      { q: 'Does the evening star work in crypto and forex?', a: 'The same shape appears there, but usually without a gap between candle 1 and the star. Many traders accept a star that opens at the previous close.' },
       { q: 'Where is an evening star most meaningful?', a: 'After a clear advance and near an area where price has turned lower before, on higher timeframes.' }
     ],
     candles: [[100, 102.2, 99.8, 101.8], [101.8, 104, 101.5, 103.6], [103.6, 108.2, 103.4, 107.9], [108.3, 109.2, 107.8, 108.6], [108.2, 108.4, 104.1, 104.4], [104.4, 104.7, 102.4, 102.8]],
