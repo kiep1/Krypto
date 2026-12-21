@@ -56,7 +56,7 @@ function footer() {
   return `<footer class="footer site-footer">
   <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">${BRAND_SVG}</span><span>CandleTutor</span></a>
   <nav class="footer-links" aria-label="Footer navigation">
-    <a href="/about">About</a><a href="/how-it-works">How it works</a><a href="/learn">Learning guides</a><a href="/patterns">Candlestick patterns</a><a href="/chart-patterns">Chart patterns</a><a href="/indicators">Indicators</a><a href="/lessons">Trading lessons</a><a href="/faq">FAQ</a><a href="/pricing">Pricing</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/contact">Contact</a><a href="https://www.youtube.com/channel/UC15sDvU_KvpZoTeOSPEpgwg" rel="me noopener" target="_blank">YouTube</a><a href="https://www.tiktok.com/@candletutor.com" rel="me noopener" target="_blank">TikTok</a><a href="#" data-cookie-settings>Cookie settings</a>
+    <a href="/about">About</a><a href="/how-it-works">How it works</a><a href="/learn">Learning guides</a><a href="/patterns">Candlestick patterns</a><a href="/chart-patterns">Chart patterns</a><a href="/indicators">Indicators</a><a href="/free-resources">Free resources</a><a href="/lessons">Trading lessons</a><a href="/faq">FAQ</a><a href="/pricing">Pricing</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/contact">Contact</a><a href="https://www.youtube.com/channel/UC15sDvU_KvpZoTeOSPEpgwg" rel="me noopener" target="_blank">YouTube</a><a href="https://www.tiktok.com/@candletutor.com" rel="me noopener" target="_blank">TikTok</a><a href="#" data-cookie-settings>Cookie settings</a>
   </nav>
   <span>Built for learning, not promises of profit. · <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></span>
 </footer>`;
@@ -118,10 +118,15 @@ function analyzerCta(heading, text) {
 }
 
 // "Use this diagram" box: a copyable snippet that embeds our diagram with a credit link back to the page.
-function embedBox(imageUrl, pageUrl, alt, width, height) {
+// The credit uses the brand name only: Google treats keyword-rich links in distributed embeds as link spam.
+function embedCode(imageUrl, pageUrl, alt, width, height) {
   const scaledH = Math.round((height / width) * Math.min(width, 600));
-  const code = `<a href="${pageUrl}"><img src="${imageUrl}" alt="${alt}" width="${Math.min(width, 600)}" height="${scaledH}"></a><br><small>Diagram: <a href="${pageUrl}">${alt.replace(/ diagram$| example on a candlestick chart$| indicator on a sample price chart$/, '')} — CandleTutor</a></small>`;
-  return `<details class="embed-box no-print"><summary>Use this diagram on your website or in your notes</summary><p>You are welcome to use this diagram for free, including on your blog, course or forum post, as long as you keep the credit link to CandleTutor. Copy the code below:</p><textarea readonly rows="4" aria-label="Embed code">${escapeHtml(code)}</textarea><button class="button secondary embed-copy" type="button">Copy embed code</button></details>`;
+  return `<img src="${imageUrl}" alt="${alt}" width="${Math.min(width, 600)}" height="${scaledH}"><br><small>Diagram: <a href="${pageUrl}">CandleTutor</a></small>`;
 }
 
-module.exports = { analyzerCta, embedBox, SITE_ORIGIN, CONTACT_EMAIL, OPERATOR_NAME, ASSET_VERSION, escapeHtml, withArticle, jsonLd, breadcrumbSchema, breadcrumbs, header, footer, renderPage };
+function embedBox(imageUrl, pageUrl, alt, width, height) {
+  const code = embedCode(imageUrl, pageUrl, alt, width, height);
+  return `<details class="embed-box no-print"><summary>Use this diagram on your website or in your notes</summary><p>You are welcome to use this diagram for free, including on your blog, course or forum post, as long as you credit CandleTutor with a link (you can mark it as nofollow). Copy the code below, or <a href="/free-resources">download all diagrams</a>:</p><textarea readonly rows="4" aria-label="Embed code">${escapeHtml(code)}</textarea><button class="button secondary embed-copy" type="button">Copy embed code</button></details>`;
+}
+
+module.exports = { analyzerCta, embedBox, embedCode, SITE_ORIGIN, CONTACT_EMAIL, OPERATOR_NAME, ASSET_VERSION, escapeHtml, withArticle, jsonLd, breadcrumbSchema, breadcrumbs, header, footer, renderPage };
