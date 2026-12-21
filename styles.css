@@ -2421,3 +2421,12 @@ html, body { overflow-x: clip; }
 .start-mode #analysis-form > .analyze-button { order: 1; margin-top: 14px; }
 .start-mode #analysis-form > .form-note { order: 2; margin-bottom: 26px; }
 @media (max-width: 760px) { .start-mode .section-heading { margin-bottom: 16px; } .start-mode .section-heading > p { display: none; } }
+
+/* Free PDF download box on the cheat sheet pages. */
+.pdf-box { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 26px; align-items: center; margin: 4px 0 36px; padding: 20px; border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(145deg, rgba(20,28,46,.9), rgba(16,22,38,.9)); }
+.pdf-box img { display: block; width: 100%; height: auto; border-radius: 10px; }
+.pdf-box h2 { margin: 6px 0 12px; color: var(--text); font: 700 22px/1.25 var(--display); }
+.pdf-box ul { margin: 0 0 18px; padding-left: 18px; color: var(--muted); font-size: 15px; line-height: 1.55; }
+.pdf-box li { margin-bottom: 6px; }
+.pdf-box .button small { font-weight: 500; opacity: .8; }
+@media (max-width: 760px) { .pdf-box { grid-template-columns: 1fr; padding: 16px; } }

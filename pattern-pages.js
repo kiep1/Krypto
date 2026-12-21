@@ -1,7 +1,7 @@
 'use strict';
 
 const { PATTERNS, PATTERN_BY_SLUG } = require('./patterns-data');
-const { SITE_ORIGIN, escapeHtml, withArticle, breadcrumbSchema, breadcrumbs, renderPage, analyzerCta, embedBox } = require('./site-layout');
+const { SITE_ORIGIN, escapeHtml, withArticle, breadcrumbSchema, breadcrumbs, renderPage, analyzerCta, embedBox, pdfBox, pdfDownload } = require('./site-layout');
 const { videoBox, videoSchema } = require('./video-embeds');
 const { DETAILS, FIGURES } = require('./pattern-details');
 
@@ -275,7 +275,7 @@ function hubPage() {
       <h1>Candlestick patterns: a visual guide to ${PATTERNS.length} patterns</h1>
       <p class="lede">Every common candlestick pattern with a clear diagram, an example on a chart, the rules to identify it, what would confirm it and what would prove it wrong.</p>
       <p class="article-meta">${META_LINE}</p>
-      <div class="hero-actions pattern-hub-actions"><a class="button primary" href="/patterns/cheat-sheet">Printable cheat sheet</a><a class="button secondary" href="/patterns/quiz">Take the quiz</a></div>
+      <div class="hero-actions pattern-hub-actions"><a class="button primary" href="/patterns/cheat-sheet">Cheat sheet (free PDF)</a><a class="button secondary" href="/patterns/quiz">Take the quiz</a></div>
     </header>
     <div class="prose pattern-hub">
       <p>A candlestick pattern is a named arrangement of one to three candles. Each name is shorthand for a description of price behavior, such as “price fell, then recovered most of the move within the same period”. Treat every pattern as a <em>hypothesis</em>: it says something about how a period ended, and whether it matters depends on where it appears and what happens afterwards.</p>
@@ -309,7 +309,7 @@ function hubPage() {
       <h3>Do candlestick patterns work in crypto and forex?</h3>
       <p>The shapes appear in any market. Crypto and forex trade almost continuously, so gaps that some traditional definitions require are rare, and many traders relax those rules. Context and risk control matter even more in volatile markets.</p>
       <h3>Is there a candlestick patterns PDF?</h3>
-      <p>Yes. Open the <a href="/patterns/cheat-sheet">candlestick patterns cheat sheet</a> and use “Save as PDF” in the print dialog to keep a copy.</p>
+      <p>Yes. The <a href="/patterns/cheat-sheet">candlestick patterns cheat sheet</a> has a free PDF to download, with all ${PATTERNS.length} patterns on one page and a card for each pattern. No email is needed.</p>
       <div class="callout warning"><p>This library is educational and is not investment advice. Charts describe the past; they do not guarantee what happens next, and any trade can lose money.</p></div>
     </div>
   </div>`;
@@ -327,19 +327,28 @@ function hubPage() {
   });
 }
 
+const PDF_FILE = 'candlestick-patterns-cheat-sheet.pdf';
+
 function cheatSheetPage() {
   const path = '/patterns/cheat-sheet';
+  const pdf = pdfDownload(PDF_FILE);
   const url = SITE_ORIGIN + path;
   const crumbs = [{ name: 'Home', path: '/' }, { name: 'Candlestick patterns', path: '/patterns' }, { name: 'Cheat sheet', path }];
   const groups = ['single', 'double', 'triple'].map((category) => `<section class="cheat-group"><h2>${CATEGORY_HEADING[category]}</h2><div class="cheat-grid">${PATTERNS.filter((p) => p.category === category).map((p) => `<a class="cheat-item" href="/patterns/${p.slug}">${imgTag(p, 'shape', 'loading="lazy"')}<strong>${escapeHtml(p.name)}</strong><span class="pattern-bias ${biasClass(p)}">${BIAS_LABEL[p.bias]}</span><small>${escapeHtml(SHORT[p.slug])}</small></a>`).join('')}</div></section>`).join('');
   const body = `<div class="page-wrap cheat-sheet">
     ${breadcrumbs(crumbs)}
     <header class="page-hero">
-      <p class="page-label">PRINTABLE · FREE</p>
-      <h1>Candlestick patterns cheat sheet</h1>
-      <p class="lede">All ${PATTERNS.length} common candlestick patterns on one page, with a diagram and the key rule for each. Print it or save it as a PDF.</p>
-      <div class="hero-actions no-print"><button class="button primary" type="button" id="print-sheet">Print or save as PDF</button><a class="button secondary" href="/patterns/quiz">Test yourself</a></div>
+      <p class="page-label">FREE PDF · PRINTABLE</p>
+      <h1>Candlestick patterns cheat sheet (free PDF)</h1>
+      <p class="lede">All ${PATTERNS.length} common candlestick patterns on one page, with a diagram and the key rule for each. Download the free PDF with a full card for every pattern, or print this page.</p>
+      <div class="hero-actions no-print"><a class="button primary" href="${pdf.url}" data-track="pdf_download">Download the PDF</a><button class="button secondary" type="button" id="print-sheet">Print this page</button><a class="button secondary" href="/patterns/quiz">Test yourself</a></div>
     </header>
+    ${pdfBox(PDF_FILE, 'What is in the candlestick patterns PDF', [
+      `All ${PATTERNS.length} patterns on one page, grouped into one-, two- and three-candle patterns.`,
+      'A card for every pattern: its shape, how it looks on a chart, how to spot it, what confirms it and when it fails.',
+      'How to read a candle, and four checks before you trust any pattern.',
+      'Light background for printing. Free to share unchanged, no email or account needed.'
+    ])}
     ${groups}
     ${analyzerCta('Spotted a pattern on a real chart?', 'Upload the screenshot for an educational second opinion on what the chart shows.')}
     <div class="prose cheat-notes">
@@ -356,10 +365,10 @@ function cheatSheetPage() {
   </div>`;
   return renderPage({
     path,
-    title: 'Candlestick Patterns Cheat Sheet (Printable PDF) | CandleTutor',
-    description: `A free, printable candlestick patterns cheat sheet: ${PATTERNS.length} bullish, bearish and indecision patterns with diagrams and key rules. Save it as a PDF.`,
+    title: 'Candlestick Patterns Cheat Sheet: Free PDF Download | CandleTutor',
+    description: `Free candlestick patterns cheat sheet PDF: ${PATTERNS.length} bullish, bearish and indecision patterns with diagrams, rules and what confirms each one. No email needed.`,
     schema: [
-      { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: 'Candlestick patterns cheat sheet', inLanguage: 'en', isPartOf: { '@id': `${SITE_ORIGIN}/#website` }, breadcrumb: { '@id': `${url}#breadcrumb` } },
+      { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: 'Candlestick patterns cheat sheet (free PDF)', inLanguage: 'en', associatedMedia: { '@type': 'MediaObject', name: 'Candlestick patterns cheat sheet (PDF)', contentUrl: SITE_ORIGIN + pdf.url, encodingFormat: 'application/pdf', isAccessibleForFree: true }, isPartOf: { '@id': `${SITE_ORIGIN}/#website` }, breadcrumb: { '@id': `${url}#breadcrumb` } },
       breadcrumbSchema(url, crumbs)
     ],
     scripts: ['/patterns-tools.min.js?v=20261217b'],
@@ -460,4 +469,4 @@ function sitemapPaths() {
   return ['/patterns', '/patterns/cheat-sheet', '/patterns/quiz', ...PATTERNS.map((p) => `/patterns/${p.slug}`)];
 }
 
-module.exports = { registerPatternRoutes, patternOfTheDaySection, patternOfTheDay, sitemapPaths, patternSvg, PATTERNS };
+module.exports = { registerPatternRoutes, patternOfTheDaySection, patternOfTheDay, sitemapPaths, patternSvg, PATTERNS, SHORT, BIAS_LABEL, CATEGORY_HEADING };

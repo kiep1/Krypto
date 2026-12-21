@@ -1,7 +1,7 @@
 'use strict';
 // Chart pattern library: /chart-patterns hub, one page per pattern, a printable cheat sheet and SVG diagrams.
 const { CHART_PATTERNS, CHART_PATTERN_BY_SLUG } = require('./chart-patterns-data');
-const { SITE_ORIGIN, escapeHtml, withArticle, breadcrumbSchema, breadcrumbs, renderPage, analyzerCta, embedBox } = require('./site-layout');
+const { SITE_ORIGIN, escapeHtml, withArticle, breadcrumbSchema, breadcrumbs, renderPage, analyzerCta, embedBox, pdfBox, pdfDownload } = require('./site-layout');
 const { videoBox, videoSchema } = require('./video-embeds');
 
 const PUBLISHED = '2026-12-06';
@@ -145,7 +145,7 @@ function hubPage() {
     { q: 'Which chart pattern is the most reliable?', a: 'None is reliable by itself. Patterns on higher timeframes with a clear structure and a confirmed breakout are generally given more weight, but results vary by market and period.' },
     { q: 'What is the difference between a chart pattern and a candlestick pattern?', a: 'Candlestick patterns involve one to three candles. Chart patterns, like triangles or head and shoulders, develop over many candles and describe the overall shape of price.' },
     { q: 'Do chart patterns work on every timeframe?', a: 'They can be drawn on any timeframe, but the shorter the timeframe, the noisier and less meaningful they tend to be.' },
-    { q: 'Is there a chart patterns cheat sheet PDF?', a: 'Yes. Open the chart patterns cheat sheet and use “Save as PDF” in the print dialog.' }
+    { q: 'Is there a chart patterns cheat sheet PDF?', a: 'Yes. The chart patterns cheat sheet page has a free PDF to download, with every pattern on one page and a card for each one. No email is needed.' }
   ];
   const body = `<div class="page-wrap">
     ${breadcrumbs(crumbs)}
@@ -154,7 +154,7 @@ function hubPage() {
       <h1>Chart patterns: a visual guide to ${CHART_PATTERNS.length} classic patterns</h1>
       <p class="lede">Head and shoulders, double tops and bottoms, triangles, flags, wedges and the cup and handle — each with a clear diagram, the rules to identify it, what confirms it, the measured target and what would prove it wrong.</p>
       <p class="article-meta">${META_LINE}</p>
-      <div class="hero-actions pattern-hub-actions"><a class="button primary" href="/chart-patterns/cheat-sheet">Printable cheat sheet</a><a class="button secondary" href="/patterns">Candlestick patterns</a></div>
+      <div class="hero-actions pattern-hub-actions"><a class="button primary" href="/chart-patterns/cheat-sheet">Cheat sheet (free PDF)</a><a class="button secondary" href="/patterns">Candlestick patterns</a></div>
     </header>
     <div class="prose pattern-hub">
       <p>A chart pattern is a named shape that price traces over many candles. Names such as triangle, flag or head and shoulders make it easier to talk about what a market has done, but they are descriptions, not promises: two readers may disagree about where the shape begins or whether it is complete. Treat each pattern as a <em>hypothesis</em> with a clear confirmation level and a clear failure level.</p>
@@ -200,19 +200,28 @@ function hubPage() {
   });
 }
 
+const PDF_FILE = 'chart-patterns-cheat-sheet.pdf';
+
 function cheatSheetPage() {
   const path = '/chart-patterns/cheat-sheet';
+  const pdf = pdfDownload(PDF_FILE);
   const url = SITE_ORIGIN + path;
   const crumbs = [{ name: 'Home', path: '/' }, { name: 'Chart patterns', path: '/chart-patterns' }, { name: 'Cheat sheet', path }];
   const groups = [['reversal', 'Reversal patterns'], ['continuation', 'Continuation patterns']].map(([type, heading]) => `<section class="cheat-group"><h2>${heading}</h2><div class="cheat-grid">${CHART_PATTERNS.filter((p) => p.type === type).map((p) => `<a class="cheat-item" href="/chart-patterns/${p.slug}">${imgTag(p, 'loading="lazy"')}<strong>${escapeHtml(p.name)}</strong><span class="pattern-bias ${BIAS_CLASS[p.bias]}">${BIAS_LABEL[p.bias]}</span><small>${escapeHtml(p.confirmation.split('. ')[0].replace(/\.$/, ''))}.</small></a>`).join('')}</div></section>`).join('');
   const body = `<div class="page-wrap cheat-sheet">
     ${breadcrumbs(crumbs)}
     <header class="page-hero">
-      <p class="page-label">PRINTABLE · FREE</p>
-      <h1>Chart patterns cheat sheet</h1>
-      <p class="lede">${CHART_PATTERNS.length} classic chart patterns on one page, with a diagram and what confirms each one. Print it or save it as a PDF.</p>
-      <div class="hero-actions no-print"><button class="button primary" type="button" id="print-sheet">Print or save as PDF</button><a class="button secondary" href="/patterns/cheat-sheet">Candlestick cheat sheet</a></div>
+      <p class="page-label">FREE PDF · PRINTABLE</p>
+      <h1>Chart patterns cheat sheet (free PDF)</h1>
+      <p class="lede">${CHART_PATTERNS.length} classic chart patterns on one page, with a diagram and what confirms each one. Download the free PDF with a full card for every pattern, or print this page.</p>
+      <div class="hero-actions no-print"><a class="button primary" href="${pdf.url}" data-track="pdf_download">Download the PDF</a><button class="button secondary" type="button" id="print-sheet">Print this page</button><a class="button secondary" href="/patterns/cheat-sheet">Candlestick cheat sheet</a></div>
     </header>
+    ${pdfBox(PDF_FILE, 'What is in the chart patterns PDF', [
+      `All ${CHART_PATTERNS.length} patterns on one page: head and shoulders, double tops and bottoms, triangles, flags, wedges and the cup and handle.`,
+      'A card for every pattern: the lines to draw, how to spot it, what confirms it and when it fails.',
+      'The confirmation point and the measured target marked on every diagram.',
+      'Light background for printing. Free to share unchanged, no email or account needed.'
+    ])}
     ${groups}
     ${analyzerCta('Spotted a pattern on a real chart?', 'Upload the screenshot for an educational second opinion on what the chart shows.')}
     <div class="prose cheat-notes">
@@ -229,10 +238,10 @@ function cheatSheetPage() {
   </div>`;
   return renderPage({
     path,
-    title: 'Chart Patterns Cheat Sheet (Printable PDF) | CandleTutor',
-    description: `A free, printable chart patterns cheat sheet: ${CHART_PATTERNS.length} reversal and continuation patterns with diagrams and confirmation rules. Save it as a PDF.`,
+    title: 'Chart Patterns Cheat Sheet: Free PDF Download | CandleTutor',
+    description: `Free chart patterns cheat sheet PDF: ${CHART_PATTERNS.length} reversal and continuation patterns with diagrams, the lines to draw, confirmation and targets. No email needed.`,
     schema: [
-      { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: 'Chart patterns cheat sheet', inLanguage: 'en', isPartOf: { '@id': `${SITE_ORIGIN}/#website` }, breadcrumb: { '@id': `${url}#breadcrumb` } },
+      { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: 'Chart patterns cheat sheet (free PDF)', inLanguage: 'en', associatedMedia: { '@type': 'MediaObject', name: 'Chart patterns cheat sheet (PDF)', contentUrl: SITE_ORIGIN + pdf.url, encodingFormat: 'application/pdf', isAccessibleForFree: true }, isPartOf: { '@id': `${SITE_ORIGIN}/#website` }, breadcrumb: { '@id': `${url}#breadcrumb` } },
       breadcrumbSchema(url, crumbs)
     ],
     scripts: ['/patterns-tools.min.js?v=20261217b'],
@@ -268,4 +277,4 @@ function chartPatternPaths() {
   return ['/chart-patterns', '/chart-patterns/cheat-sheet', ...CHART_PATTERNS.map((p) => `/chart-patterns/${p.slug}`)];
 }
 
-module.exports = { registerChartPatternRoutes, chartPatternPaths, chartPatternSvg, CHART_PATTERNS };
+module.exports = { registerChartPatternRoutes, chartPatternPaths, chartPatternSvg, CHART_PATTERNS, TYPE_LABEL, BIAS_LABEL };

@@ -16,7 +16,8 @@ const ORIGIN = 'https://www.candletutor.com';
 const today = process.argv[2] || new Date().toISOString().slice(0, 10);
 const file = path.join(root, 'sitemap.xml');
 const current = fs.readFileSync(file, 'utf8');
-const generated = new Set([...patternPaths(), ...indicatorPaths(), ...toolPaths, freeResourcesPath, ...chartPatternPaths()].map((p) => ORIGIN + p));
+const pdfPaths = ['/downloads/candlestick-patterns-cheat-sheet.pdf', '/downloads/chart-patterns-cheat-sheet.pdf'];
+const generated = new Set([...patternPaths(), ...indicatorPaths(), ...toolPaths, freeResourcesPath, ...chartPatternPaths(), ...pdfPaths].map((p) => ORIGIN + p));
 const previous = new Map([...current.matchAll(/<url><loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)].map((m) => [m[1], m[2]]));
 const statics = [...previous.entries()].filter(([loc]) => !generated.has(loc) && !loc.endsWith('/learn/candlestick-patterns') && !loc.endsWith('/learn/chart-patterns'));
 
@@ -29,6 +30,8 @@ function images(loc) {
   }
   const indicator = INDICATORS.find((x) => p === `/indicators/${x.slug}`);
   if (indicator) return [`/indicators/img/${indicator.slug}.svg`];
+  if (p === '/patterns/cheat-sheet') return ['/img/candlestick-patterns-pdf-preview.jpg'];
+  if (p === '/chart-patterns/cheat-sheet') return ['/img/chart-patterns-pdf-preview.jpg'];
   const chart = CHART_PATTERNS.find((x) => p === `/chart-patterns/${x.slug}`);
   if (chart) return [`/chart-patterns/img/${chart.slug}.svg`];
   return [];

@@ -13,11 +13,11 @@
 - [Support and resistance](https://www.candletutor.com/learn/support-and-resistance): Educational guide to identifying and interpreting chart levels.
 - [Technical analysis](https://www.candletutor.com/learn/technical-analysis): Beginner guide to chart structure, evidence, and uncertainty.
 - [Chart pattern library](https://www.candletutor.com/chart-patterns): 12 chart patterns (head and shoulders, double top/bottom, triangles, flags, wedges, cup and handle) with diagrams, confirmation, measured targets and invalidation.
-- [Chart patterns cheat sheet](https://www.candletutor.com/chart-patterns/cheat-sheet): Printable one-page summary of the chart patterns.
+- [Chart patterns cheat sheet](https://www.candletutor.com/chart-patterns/cheat-sheet): One-page summary of the chart patterns, with a free PDF download (https://www.candletutor.com/downloads/chart-patterns-cheat-sheet.pdf).
 - [Risk management](https://www.candletutor.com/learn/risk-management): Educational information about uncertainty and risk controls.
 - [How to read candlestick charts](https://www.candletutor.com/learn/how-to-read-candlestick-charts): Open, high, low, close, bodies and wicks explained for beginners, with a practice routine.
 - [Candlestick pattern library](https://www.candletutor.com/patterns): 19 candlestick patterns with diagrams, chart examples, rules, confirmation and invalidation.
-- [Candlestick patterns cheat sheet](https://www.candletutor.com/patterns/cheat-sheet): Printable one-page summary of every pattern.
+- [Candlestick patterns cheat sheet](https://www.candletutor.com/patterns/cheat-sheet): One-page summary of every pattern, with a free PDF download (https://www.candletutor.com/downloads/candlestick-patterns-cheat-sheet.pdf).
 - [Free chart diagrams](https://www.candletutor.com/free-resources): Free-to-use PNG diagrams of every candlestick and chart pattern, with how to credit them, plus printable cheat sheets and practice tools.
 - [Candlestick pattern quiz](https://www.candletutor.com/patterns/quiz): Identify patterns from diagrams.
 - [Technical indicators explained](https://www.candletutor.com/indicators): MACD, Bollinger Bands, stochastic oscillator, ATR, ADX, VWAP, OBV and Fibonacci retracement, each with its formula, a calculated chart and a worked example.
